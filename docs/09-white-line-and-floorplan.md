@@ -1,6 +1,6 @@
 # Virtuoso white line、white-line layout plan、floorplan sketch
 
-> 三者相关，但不是同一个 artifact。混用会让“白线图”这个说法失去工程含义。
+> 四者相关，但不是同一个 artifact。混用会让“白线图”这个说法失去工程含义。
 
 ## Virtuoso white line
 
@@ -32,6 +32,19 @@
 - 用来比较面积/形状/组间关系，不是手工 white-line 结构图；
 - 它不是合法版图，也不是 DRC/LVS/PEX 签核结果。
 
+## 本工作区的 placement artifact
+
+`placement.json` 是 white-line 的**坐标化产物**，不是第四种图：
+
+- 把已有的 best-known 排列（bank / passive / DNW / pass）写成 21 个 box；
+- 每个 box 带 parent/child、state、规则与 provenance；
+- 独立 checker 重算重叠/包含/间距/bbox，renderer 只读坐标；
+- 它回答“现在这份最佳排布的具体坐标和数据是什么”，
+  不回答“还能不能更小”（那是求解器的职责）。
+
+见 [placement artifact](16-placement-artifact.md)。当前状态是 `draft`；
+全部 box 未冻结，装配门仍关闭。
+
 ## 怎么配合
 
 ```text
@@ -56,6 +69,7 @@ SKY130 两级 OP 的 white-line **layout plan**：
 
 ## 相关
 
+- [Placement artifact](16-placement-artifact.md)
 - [Floorplan sketch 说明](04-floorplan.md)
 - [Layout Card 模板](../layout-guideline/05-templates/layout-card.md)
 - [Sensitive region / reuse](../layout-guideline/01-principles/sensitive-region-reuse.md)

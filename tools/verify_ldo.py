@@ -29,6 +29,7 @@ def sha(path: Path) -> str:
 
 def rebuild() -> None:
     subprocess.run([sys.executable, str(LDO / "make_white_line.py")], cwd=ROOT, check=True)
+    subprocess.run([sys.executable, str(ROOT / "tools/build_placement.py"), "--quiet"], cwd=ROOT, check=True)
 
 
 def main() -> int:
@@ -76,6 +77,35 @@ def main() -> int:
         errors.append("XM61 must have six sub-banks")
     if len(man.get("device_clusters", [])) != 11:
         errors.append("expected 11 MOS bank clusters")
+
+    placement_path = LDO / "placement/placement.json"
+    check_path = LDO / "placement/placement-check.json"
+    if not placement_path.exists():
+        errors.append("missing placement artifact: examples/sky130_ldo_01v8/placement/placement.json")
+    else:
+        placement = json.loads(placement_path.read_text())
+        placement_boxes = placement.get("boxes") or []
+        if placement.get("format") != "a2l-placement/0.1":
+            errors.append(f"unexpected placement format: {placement.get('format')!r}")
+        if len(placement_boxes) != 21:
+            errors.append(f"placement must carry 21 boxes, got {len(placement_boxes)}")
+        if placement.get("metrics", {}).get("bbox_um") != man.get("bbox_um"):
+            errors.append("placement bbox disagrees with the white-line manifest")
+        if placement.get("assembly", {}).get("ready") is not False:
+            errors.append("placement must stay blocked while its boxes are draft")
+        frozen = [box.get("id") for box in placement_boxes if box.get("state") != "draft"]
+        if frozen:
+            errors.append(f"draft placement claims frozen boxes: {frozen}")
+        if placement.get("source", {}).get("sha256") != sha(LDO / "white-line-manifest.json"):
+            errors.append("placement source hash is stale; regenerate with --rebuild")
+    if not check_path.exists():
+        errors.append("missing placement check report")
+    else:
+        report = json.loads(check_path.read_text())
+        if not report.get("ok"):
+            errors.append("placement checker reports errors")
+        if report.get("module") != man.get("module"):
+            errors.append("placement check module disagrees with the manifest")
 
     nmos = json.loads((LDO / "banks/NMOS_2X0.5_BANK-drc.json").read_text())
     if not nmos.get("all_pass"):

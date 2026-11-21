@@ -97,13 +97,17 @@ CP-SAT 使用相同输入及规则，以上述合法解作上界和提示；外�
 - 已结构冻结的 XR_GROUP 是 40×17 阶梯形整体；旧装配脚本还从整体 manifest 读取独立 passive blocks。
 - 旧 LDO 脚本尚未全面迁移到契约 API，不因存在 contracts.py 就认定冻结和单 writer 已落实。
 
-建议的最小职责拆分（拟议文件，当前未新增）：
+建议的最小职责拆分：
 
 ```text
-a2l/layout/placement.py          输入输出契约
-           packing_cp_sat.py    求解后端
-           placement_checks.py  独立检查
+a2l/layout/placement.py          输入输出契约           已实现（draft）
+           packing_cp_sat.py    求解后端               未实现
+           placement_checks.py  独立检查               已实现（draft）
 ```
+
+2026-11-21 更新：契约与独立检查已先行落地，用于捕获 LDO 的现有最佳排布
+（[placement artifact](16-placement-artifact.md)）。求解后端仍未接入；只有在
+canonical 几何与 gap 语义确定后才值得加入。
 
 先保留独立实验入口，成熟后再接 CLI；OR-Tools 作为可选依赖，核心继续可离线运行。
 setuptools 的子包发现已在 2026-11-09 改为 find，确保 `a2l.layout` 随包安装。

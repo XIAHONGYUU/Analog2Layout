@@ -48,6 +48,8 @@
 - [x] bank-first freeze workflow, artifact registry and verify gate (`WORKFLOW.md`, `ARTIFACTS.md`, `tools/verify_ldo.py`)
 - [x] layout-intent architecture guardrails (`ARCHITECTURE.md`, `a2l/layout/contracts.py`)
 - [x] independent CP-SAT packing experiment on synthetic cases (not in CLI/dependencies)
+- [x] placement artifact for the existing LDO arrangement (draft; independent checker + SVG)
+- [ ] canonical bank geometry: unify `bank-specs.json` and `bank-library.json` (placement `P030`)
 - [ ] white-line skill：deterministic checker + 3–5 structure benchmark
 - [ ] 2–3 个模块 card（LDO / SADC / AFE_CH，均为合成/脱敏）
 - [ ] 面积模型：`device_core` / `sensitive_core` / `flexible_area` / `reuse_candidate`

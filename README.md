@@ -33,6 +33,17 @@
 **状态：独立实验完成，尚未接入 CLI；正式 DNW1 装配仍暂停。**
 [实测证据与复现](docs/experiments/2026-11-08-packing/RESULTS.md) · [当前任务](CURRENT_TASK.md)
 
+### 最佳排布产物（placement）
+
+[LDO placement](docs/16-placement-artifact.md)：把已有最佳排布从“图 + 脚本”变成
+**21 个 box 的机器可读坐标**（bbox 129.2 × 110.7 µm、利用率 83.6%），配
+独立几何检查器与只读渲染器。检查暴露两个真实问题：white-line 跨行间距为
+0 µm（F-002）、`bank-specs` 与 `bank-library` 的 canonical 几何不一致。
+**状态：draft 候选，不是 DRC/LVS/PEX，也不是装配基线。**
+[`placement.svg`](examples/sky130_ldo_01v8/placement/placement.svg) ·
+[检查报告](examples/sky130_ldo_01v8/placement/placement-check.md) ·
+[`F-002`](layout-guideline/07-problems/F-002-placement-row-gap.md)
+
 ### 白线图库
 
 | Area-first（当前选定） | Balanced baseline |
@@ -457,7 +468,7 @@ docs/                   问题、标注、面积、floorplan、white line 区分
 references/             书目/阅读地图（版权书只留本地私有副本入口）
   diagrams/             三分钟总览 / 完整四联图 / 变体 / 问题闭环
 agent/prompts/          role 解析 + Layout Card 编译 prompt
-schemas/                annotation / area_report / floorplan / delta 的 JSON Schema
+schemas/                annotation / area_report / floorplan / delta / placement 的 JSON Schema
 DECISIONS.md            角色归属、面积口径、形状指标等 durable decisions
 CITATION.cff / DISCLAIMER.md  引用信息与边界声明
 tests/                  unittest，无第三方依赖

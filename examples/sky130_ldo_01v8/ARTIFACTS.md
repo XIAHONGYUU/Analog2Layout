@@ -11,6 +11,8 @@ source remains `bank-specs.json` / the generator. States follow `WORKFLOW.md`.
 | `passive-banks/XC1` | current | `draft` | layout | see file | none | unit split unconfirmed |
 | `passive-banks/XC3` | current | `draft` | layout | see file | none | MIM DRC |
 | `white-line.png/svg` | `v20261104-2110` | `draft` | layout | `432453318e0ced0057f691f369e7ff904b9e71eede75b769e94ecb0c20a08202` | 78 tests | bank macros not re-assembled |
+| `placement/placement.json` | `a2l-placement/0.1` | `draft` | layout | `2081d357fc9923fa665e9edc3070f4349bc0abc2848059cfbe11f9292f1e88d2` | `tools/build_placement.py --check` + `placement-check.json` | canonical geometry (P030), row gaps (P010), all boxes draft |
+| `placement/placement.svg` | current | `draft` | layout | see `artifact-lock.json` | regenerated with JSON | render-only; no geometry |
 | `dnw1-area-study.*` | 2026-11-05 | `exploratory` | layout | see file | none | not a baseline |
 | `dnw1-assembly.*` | 2026-11-05 | `exploratory` | layout | see file | none | includes DNW2; not a baseline |
 
@@ -18,6 +20,7 @@ source remains `bank-specs.json` / the generator. States follow `WORKFLOW.md`.
 
 ```bash
 python3 tools/verify_ldo.py --rebuild
+python3 tools/build_placement.py --check
 ```
 
 The command regenerates the SVG/manifest, compares the locked hashes, and checks

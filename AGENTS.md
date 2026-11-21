@@ -58,6 +58,8 @@ python3 -m a2l validate examples/sky130_two_stage_opamp/opamp.sp --require-known
 python3 -m a2l build examples/sky130_two_stage_opamp/opamp.sp --out out/sky130_opamp --area-budget-mm2 0.006 --fail-on-gate
 python3 -m a2l validate examples/sky130_ldo_01v8/ldo.annotated.sp --require-known-roles
 python3 -m a2l build examples/sky130_ldo_01v8/ldo.annotated.sp --out out/sky130_ldo --area-budget-mm2 0.03 --fail-on-gate
+python3 tools/verify_ldo.py --rebuild
+python3 tools/build_placement.py --check
 ```
 
 If you change the SVG renderer, also rasterize and inspect the preview:

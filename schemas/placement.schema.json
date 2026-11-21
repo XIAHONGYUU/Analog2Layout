@@ -1,0 +1,165 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/Analog2Layout/placement.schema.json",
+  "title": "Analog2Layout placement artifact",
+  "description": "Machine-readable arrangement of placed boxes. Coordinates are copied from an existing arrangement; this file is not a packing result, not a DRC/LVS/PEX claim and not an assembly baseline.",
+  "type": "object",
+  "required": [
+    "format",
+    "module",
+    "status",
+    "units",
+    "grid_um",
+    "source",
+    "rules",
+    "boxes",
+    "metrics",
+    "assembly",
+    "open_items",
+    "notes"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "format": {
+      "type": "string",
+      "const": "a2l-placement/0.1"
+    },
+    "module": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "type": "string",
+      "minLength": 1
+    },
+    "units": {
+      "type": "string",
+      "const": "um"
+    },
+    "grid_um": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "source": {
+      "type": "object",
+      "required": ["kind", "path", "sha256"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": { "type": "string" },
+        "path": { "type": "string" },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "arrangement": { "type": "string" },
+        "module": { "type": "string" }
+      }
+    },
+    "rules": {
+      "type": "object",
+      "description": "Declared rules with provenance. Heuristic values are not PDK rules.",
+      "properties": {
+        "min_gap_um": { "type": "number", "minimum": 0 },
+        "min_gap_scope": { "type": "string" },
+        "dnw_gap_um": { "type": "number", "minimum": 0 },
+        "guard_um": {
+          "type": "object",
+          "additionalProperties": { "type": "number", "minimum": 0 }
+        },
+        "provenance": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "boxes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "kind", "parent", "state", "x", "y", "w", "h"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "kind": {
+            "type": "string",
+            "enum": ["dnw", "pass_bank", "well", "passive", "blackbox"]
+          },
+          "role": { "type": "string" },
+          "group": { "type": "string" },
+          "parent": { "type": ["string", "null"] },
+          "state": {
+            "type": "string",
+            "enum": [
+              "exploratory",
+              "draft",
+              "frozen_structural",
+              "verified_selected_rules",
+              "superseded"
+            ]
+          },
+          "x": { "type": "number" },
+          "y": { "type": "number" },
+          "w": { "type": "number", "exclusiveMinimum": 0 },
+          "h": { "type": "number", "exclusiveMinimum": 0 },
+          "well": { "type": "string" },
+          "members": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "geometry_source": { "type": "string" },
+          "note": { "type": "string" }
+        }
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "required": [
+        "bbox_um",
+        "area_um2",
+        "effective_um2",
+        "utilization",
+        "aspect_w_over_h",
+        "placed_boxes",
+        "by_kind",
+        "source"
+      ],
+      "properties": {
+        "bbox_um": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": { "type": "number", "minimum": 0 }
+        },
+        "area_um2": { "type": "number", "minimum": 0 },
+        "effective_um2": { "type": "number", "minimum": 0 },
+        "utilization": { "type": "number", "minimum": 0 },
+        "aspect_w_over_h": { "type": "number", "minimum": 0 },
+        "occupied_um2": { "type": "number", "minimum": 0 },
+        "placed_boxes": { "type": "integer", "minimum": 1 },
+        "by_kind": {
+          "type": "object",
+          "additionalProperties": { "type": "integer", "minimum": 0 }
+        },
+        "source": { "type": "string" }
+      }
+    },
+    "assembly": {
+      "type": "object",
+      "required": ["gate", "ready", "blocked_by"],
+      "properties": {
+        "gate": { "type": "string" },
+        "ready": { "type": "boolean" },
+        "blocked_by": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "open_items": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "notes": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  }
+}

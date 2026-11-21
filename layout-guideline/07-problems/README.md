@@ -19,7 +19,10 @@
 
 示例：[`example-bgr-reference-return.md`](example-bgr-reference-return.md)
 
-当前记录：[`F-001-aa-poly-overlap.md`](F-001-aa-poly-overlap.md)（AA/poly 在非预期 MOS 区域重叠；intent check，不是 DRC）
+当前记录：
+
+- [`F-001-aa-poly-overlap.md`](F-001-aa-poly-overlap.md)：AA/poly 在非预期 MOS 区域重叠；intent check，不是 DRC。
+- [`F-002-placement-row-gap.md`](F-002-placement-row-gap.md)：white-line 跨行间距 0 µm 与 canonical 几何冲突；来自 placement 独立检查。
 
 ## 闭环
 

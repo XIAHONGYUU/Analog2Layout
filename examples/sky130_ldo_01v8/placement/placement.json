@@ -1,0 +1,418 @@
+{
+  "format": "a2l-placement/0.1",
+  "module": "sky130_ldo_01v8",
+  "status": "candidate arrangement for review; not DRC/LVS/PEX; not an assembly baseline",
+  "units": "um",
+  "grid_um": 1e-06,
+  "source": {
+    "kind": "white-line-manifest",
+    "path": "examples/sky130_ldo_01v8/white-line-manifest.json",
+    "sha256": "99a06e004df76fabc9193b20af573ec364c9cbbafde597aaecb59b337c403ee1",
+    "arrangement": "copied coordinates; the adapter does not re-pack or resize"
+  },
+  "rules": {
+    "min_gap_um": 2.0,
+    "min_gap_scope": "siblings",
+    "dnw_gap_um": 8.0,
+    "guard_um": {
+      "PASS_XM61": 4.0
+    },
+    "provenance": [
+      "min_gap_um = white-line-input rules.group_gap_um",
+      "dnw_gap_um = white-line-input rules.dnw_gap_um",
+      "guard_um = pass_ring_width_um + pass_ring_gap_um",
+      "layout heuristics, not SKY130 PDK rules"
+    ]
+  },
+  "boxes": [
+    {
+      "id": "DNW1",
+      "kind": "dnw",
+      "role": "core_region",
+      "group": "",
+      "parent": null,
+      "state": "draft",
+      "x": 0.0,
+      "y": 0.0,
+      "w": 40.72,
+      "h": 110.7,
+      "geometry_source": "white-line-manifest.dnw1",
+      "note": "DNW1 enclosure of the MOS banks and passives"
+    },
+    {
+      "id": "PASS_XM61",
+      "kind": "pass_bank",
+      "role": "pass",
+      "group": "PASS",
+      "parent": null,
+      "state": "draft",
+      "x": 44.72,
+      "y": 1.685294,
+      "w": 84.48,
+      "h": 107.329412,
+      "members": [
+        "XM61"
+      ],
+      "geometry_source": "white-line-manifest.pass",
+      "note": "pass bank outer envelope including its guard; arrangement [3, 2]"
+    },
+    {
+      "id": "DNW2",
+      "kind": "dnw",
+      "role": "pass_bank",
+      "group": "PASS",
+      "parent": "PASS_XM61",
+      "state": "draft",
+      "x": 48.72,
+      "y": 5.685294,
+      "w": 76.48,
+      "h": 99.329412,
+      "geometry_source": "white-line-manifest.dnw2",
+      "note": "DNW2 around XM61; parent inset is the pass guard"
+    },
+    {
+      "id": "PMOS_1X7_BANK_NW",
+      "kind": "well",
+      "role": "well",
+      "group": "PMOS_1X7_BANK",
+      "parent": "DNW1",
+      "state": "draft",
+      "x": 27.04,
+      "y": 2.0,
+      "w": 11.68,
+      "h": 12.2,
+      "well": "NW",
+      "members": [
+        "XM46",
+        "XM56",
+        "XM60",
+        "XM62",
+        "XM64",
+        "XM79"
+      ],
+      "geometry_source": "white-line-manifest.blocks"
+    },
+    {
+      "id": "NMOS_1X7_BANK_PW",
+      "kind": "well",
+      "role": "well",
+      "group": "NMOS_1X7_BANK",
+      "parent": "DNW1",
+      "state": "draft",
+      "x": 2.0,
+      "y": 97.9,
+      "w": 11.68,
+      "h": 5.8,
+      "well": "PW",
+      "members": [
+        "XM48",
+        "XM55"
+      ],
+      "geometry_source": "white-line-manifest.blocks"
+    },
+    {
+      "id": "NMOS_2X0.5_BANK_PW",
+      "kind": "well",
+      "role": "well",
+      "group": "NMOS_2X0.5_BANK",
+      "parent": "DNW1",
+      "state": "draft",
+      "x": 23.72,
+      "y": 97.9,
+      "w": 6.04,
+      "h": 5.2,
+      "well": "PW",
+      "members": [
+        "XM52",
+        "XM53"
+      ],
+      "geometry_source": "white-line-manifest.blocks"
+    },
+    {
+      "id": "NMOS_3X9_BANK_PW",
+      "kind": "well",
+      "role": "well",
+      "group": "NMOS_3X9_BANK",
+      "parent": "DNW1",
+      "state": "draft",
+      "x": 18.68,
+      "y": 90.5,
+      "w": 13.68,
+      "h": 6.2,
+      "well": "PW",
+      "members": [
+        "XM54"
+      ],
+      "geometry_source": "white-line-manifest.blocks"
+    },
+    {
+      "id": "PMOS_1X0.5_BANK_NW",
+      "kind": "well",
+      "role": "well",
+      "group": "PMOS_1X0.5_BANK",
+      "parent": "DNW1",
+      "state": "draft",
+      "x": 25.68,
+      "y": 103.7,
+      "w": 9.48,
+      "h": 4.2,
+      "well": "NW",
+      "members": [
+        "XM57",
+        "XM58",
+        "XM59",
+        "XM63",
+        "XM65",
+        "XM86",
+        "XM88",
+        "XM90"
+      ],
+      "geometry_source": "white-line-manifest.blocks"
+    },
+    {
+      "id": "NMOS_1X9_BANK_PW",
+      "kind": "well",
+      "role": "well",
+      "group": "NMOS_1X9_BANK",
+      "parent": "DNW1",
+      "state": "draft",
+      "x": 2.0,
+      "y": 2.0,
+      "w": 23.04,
+      "h": 31.4,
+      "well": "PW",
+      "members": [
+        "XM66",
+        "XM67",
+        "XM69",
+        "XM74"
+      ],
+      "geometry_source": "white-line-manifest.blocks"
+    },
+    {
+      "id": "PMOS_1X10_BANK_NW",
+      "kind": "well",
+      "role": "well",
+      "group": "PMOS_1X10_BANK",
+      "parent": "DNW1",
+      "state": "draft",
+      "x": 9.0,
+      "y": 103.7,
+      "w": 14.68,
+      "h": 4.2,
+      "well": "NW",
+      "members": [
+        "XM68"
+      ],
+      "geometry_source": "white-line-manifest.blocks"
+    },
+    {
+      "id": "NMOS_1X0.5_BANK_PW",
+      "kind": "well",
+      "role": "well",
+      "group": "NMOS_1X0.5_BANK",
+      "parent": "DNW1",
+      "state": "draft",
+      "x": 15.68,
+      "y": 97.9,
+      "w": 6.04,
+      "h": 5.8,
+      "well": "PW",
+      "members": [
+        "XM70",
+        "XM75",
+        "XM77",
+        "XM78",
+        "XM83",
+        "XM85",
+        "XM87",
+        "XM89"
+      ],
+      "geometry_source": "white-line-manifest.blocks"
+    },
+    {
+      "id": "PMOS_1X2_BANK_NW",
+      "kind": "well",
+      "role": "well",
+      "group": "PMOS_1X2_BANK",
+      "parent": "DNW1",
+      "state": "draft",
+      "x": 27.6,
+      "y": 76.35,
+      "w": 6.68,
+      "h": 7.4,
+      "well": "NW",
+      "members": [
+        "XM71",
+        "XM72",
+        "XM73"
+      ],
+      "geometry_source": "white-line-manifest.blocks"
+    },
+    {
+      "id": "PMOS_2.5X0.5_BANK_NW",
+      "kind": "well",
+      "role": "well",
+      "group": "PMOS_2.5X0.5_BANK",
+      "parent": "DNW1",
+      "state": "draft",
+      "x": 34.36,
+      "y": 90.5,
+      "w": 4.32,
+      "h": 5.7,
+      "well": "NW",
+      "members": [
+        "XM76",
+        "XM84"
+      ],
+      "geometry_source": "white-line-manifest.blocks"
+    },
+    {
+      "id": "NMOS_1X10_BANK_PW",
+      "kind": "well",
+      "role": "well",
+      "group": "NMOS_1X10_BANK",
+      "parent": "DNW1",
+      "state": "draft",
+      "x": 2.0,
+      "y": 90.5,
+      "w": 14.68,
+      "h": 7.4,
+      "well": "PW",
+      "members": [
+        "XM80",
+        "XM81",
+        "XM82"
+      ],
+      "geometry_source": "white-line-manifest.blocks"
+    },
+    {
+      "id": "XR4",
+      "kind": "passive",
+      "role": "passive",
+      "group": "FB",
+      "parent": "DNW1",
+      "state": "draft",
+      "x": 2.0,
+      "y": 76.35,
+      "w": 23.6,
+      "h": 14.15,
+      "geometry_source": "white-line-manifest.blocks"
+    },
+    {
+      "id": "XR5",
+      "kind": "passive",
+      "role": "passive",
+      "group": "FB",
+      "parent": "DNW1",
+      "state": "draft",
+      "x": 2.0,
+      "y": 33.4,
+      "w": 23.6,
+      "h": 24.35,
+      "geometry_source": "white-line-manifest.blocks"
+    },
+    {
+      "id": "XC1",
+      "kind": "passive",
+      "role": "passive",
+      "group": "PASSIVE",
+      "parent": "DNW1",
+      "state": "draft",
+      "x": 2.0,
+      "y": 57.75,
+      "w": 18.6,
+      "h": 18.6,
+      "geometry_source": "white-line-manifest.blocks"
+    },
+    {
+      "id": "XC3",
+      "kind": "passive",
+      "role": "passive",
+      "group": "PASSIVE",
+      "parent": "DNW1",
+      "state": "draft",
+      "x": 27.6,
+      "y": 33.4,
+      "w": 8.6,
+      "h": 8.6,
+      "geometry_source": "white-line-manifest.blocks"
+    },
+    {
+      "id": "XR6",
+      "kind": "passive",
+      "role": "passive",
+      "group": "BIAS",
+      "parent": "DNW1",
+      "state": "draft",
+      "x": 22.6,
+      "y": 57.75,
+      "w": 13.6,
+      "h": 10.75,
+      "geometry_source": "white-line-manifest.blocks"
+    },
+    {
+      "id": "x1",
+      "kind": "blackbox",
+      "role": "blackbox",
+      "group": "CTRL_EN",
+      "parent": "DNW1",
+      "state": "draft",
+      "x": 31.76,
+      "y": 97.9,
+      "w": 5.0,
+      "h": 5.0,
+      "geometry_source": "white-line-manifest.blocks"
+    },
+    {
+      "id": "x2",
+      "kind": "blackbox",
+      "role": "blackbox",
+      "group": "CTRL_SEL",
+      "parent": "DNW1",
+      "state": "draft",
+      "x": 2.0,
+      "y": 103.7,
+      "w": 5.0,
+      "h": 5.0,
+      "geometry_source": "white-line-manifest.blocks"
+    }
+  ],
+  "metrics": {
+    "bbox_um": [
+      129.2,
+      110.7
+    ],
+    "area_um2": 14302.44,
+    "effective_um2": 11961.020706,
+    "utilization": 0.836292,
+    "aspect_w_over_h": 1.167118,
+    "cells_bbox_um2": 2893.832,
+    "placed_boxes": 21,
+    "by_kind": {
+      "blackbox": 2,
+      "dnw": 2,
+      "pass_bank": 1,
+      "passive": 5,
+      "well": 11
+    },
+    "source": "white-line-manifest"
+  },
+  "assembly": {
+    "gate": "G4/G5: only frozen_structural or verified_selected_rules boxes may feed assembly",
+    "ready": false,
+    "blocked_by": [
+      "21 of 21 boxes are not frozen"
+    ]
+  },
+  "open_items": [
+    "canonical bank geometry is unresolved: bank-library outer sizes differ from bank-specs",
+    "white-line shelf rows touch at 0 um while the declared sibling min gap is 2.0 um",
+    "all boxes are draft; G4/G5 require frozen macros before assembly",
+    "ports, S/D connections and metal are outside this artifact"
+  ],
+  "notes": [
+    "captures the existing best-known arrangement as data; no new packing",
+    "one canonical source per box: white-line-manifest blocks/dnw regions"
+  ]
+}

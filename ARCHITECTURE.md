@@ -91,11 +91,19 @@ Enforced now:
 The current LDO scripts are **not yet migrated** to this API. Migration is a
 separate phase; do not pretend the old scripts already obey it.
 
+The first migration step is `a2l/layout/placement.py`: it captures the existing
+white-line arrangement as data, keeps every box's `state`, and lets an
+independent checker and renderer consume the same JSON. The adapter is
+transitional; a real assembly stage still has to read frozen macros.
+
 ## 5. Target repository shape
 
 ```text
 a2l/layout/
   contracts.py        artifact/stage/freeze guardrails
+  placement.py        arrangement data contract (boxes, parents, rules, metrics)
+  placement_checks.py independent geometry/rule checks for one placement
+  placement_svg.py    renderer that reads placement JSON only
   model.py            shared geometry primitives
   checks.py           geometry/rule validators
 
@@ -127,7 +135,8 @@ failure it removes.
 ## 7. Current phase
 
 ```text
-architecture guardrails: this change
+architecture guardrails: done
+placement artifact (LDO): draft, checked, not frozen
 LDO details: frozen/paused unless required by migration
 DNW1 assembly: paused
 ```

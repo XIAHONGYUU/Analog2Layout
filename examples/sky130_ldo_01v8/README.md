@@ -15,6 +15,7 @@ unit test.
 | [`make_white_line_input.py`](make_white_line_input.py) | deterministic overlay → JSON importer | reproducible |
 | [`white-line.svg`](white-line.svg) / [`white-line.png`](white-line.png) | device-level LDO white-line baseline | built; **not DRC/LVS** |
 | [`white-line-manifest.json`](white-line-manifest.json) | actual device clusters, blocks, DNW, bbox/area | machine-readable |
+| [`placement/`](placement/README.md) | 21-box arrangement: `placement.json` + SVG + independent check | **draft candidate**; not assembly |
 | [`matching-review.md`](matching-review.md) | owner-confirmation packet for match groups | **needs review** |
 | [`../../pdk/sky130/facts.json`](../../pdk/sky130/facts.json) | SKY130 minimum rules + provenance; no 1.0 µm ring fact | reference |
 | [`make_white_line.py`](make_white_line.py) | deterministic LDO white-line compiler | reproducible |

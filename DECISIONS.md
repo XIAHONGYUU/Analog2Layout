@@ -624,3 +624,35 @@ should survive individual tasks.
   `layout-guideline/05-templates/review-packet.md`,
   `layout-guideline/05-templates/decision-card.md`,
   `layout-guideline/05-templates/kernel-card.md`, `CURRENT_TASK.md`.
+
+---
+
+## D-031 — Placement is one machine-readable arrangement, checked independently
+
+- **Status:** active (adapter is transitional)
+- **Date:** 2026-11-21
+- **Owner:** analog design + layout
+- **Source:** owner direction (add the existing circuit's best placement as a first-class artifact)
+- **Decision:** The existing best-known LDO arrangement is captured as
+  `placement.json` (`a2l-placement/0.1`) under
+  `examples/sky130_ldo_01v8/placement/`. It is a pure data contract: boxes with
+  parent/child containment, declared rules, metrics and provenance. The adapter
+  copies coordinates from the draft white-line manifest and never re-packs,
+  resizes or freezes anything. Geometry/rule checks live in a separate
+  `placement_checks.py` that recomputes overlaps, containment, gaps, bbox and
+  metrics; the SVG renderer reads only the JSON.
+- **Consequences:**
+  - every box keeps an explicit `state` from `a2l/layout/contracts.py`; all 21
+    boxes are `draft`, so `assembly.ready=false` and G4/G5 stay blocked;
+  - the checker's 29 warnings are findings, not noise: 18 spacing warnings
+    (white-line rows touch at 0 µm against `group_gap_um=2.0`) and 11 canonical
+    geometry warnings (`bank-specs` vs `bank-library`);
+  - no bank/rule value, no white-line coordinate and no CLI/dependency changes;
+  - the white-line adapter is a migration step; a real assembly stage will
+    consume frozen macros instead of the manifest;
+  - hashes are locked in `artifact-lock.json` and checked by
+    `tools/verify_ldo.py --rebuild`.
+- **Related:** `docs/16-placement-artifact.md`, `a2l/layout/placement.py`,
+  `a2l/layout/placement_checks.py`, `a2l/layout/placement_svg.py`,
+  `tools/build_placement.py`, `layout-guideline/07-problems/F-002-placement-row-gap.md`,
+  `examples/sky130_ldo_01v8/ARTIFACTS.md`.

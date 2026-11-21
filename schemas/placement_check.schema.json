@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/Analog2Layout/placement_check.schema.json",
+  "title": "Analog2Layout placement check report",
+  "description": "Independent geometry/rule report for one placement artifact. ok=false means at least one error; warnings remain visible findings.",
+  "type": "object",
+  "required": ["format", "module", "ok", "counts", "findings"],
+  "additionalProperties": false,
+  "properties": {
+    "format": {
+      "type": "string",
+      "const": "a2l-placement-check/0.1"
+    },
+    "module": { "type": "string", "minLength": 1 },
+    "ok": { "type": "boolean" },
+    "counts": {
+      "type": "object",
+      "required": ["errors", "warnings", "infos"],
+      "additionalProperties": false,
+      "properties": {
+        "errors": { "type": "integer", "minimum": 0 },
+        "warnings": { "type": "integer", "minimum": 0 },
+        "infos": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["code", "severity", "message"],
+        "additionalProperties": false,
+        "properties": {
+          "code": { "type": "string", "pattern": "^P[0-9]{3}$" },
+          "severity": {
+            "type": "string",
+            "enum": ["error", "warning", "info"]
+          },
+          "message": { "type": "string" },
+          "boxes": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        }
+      }
+    }
+  }
+}
