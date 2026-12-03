@@ -51,15 +51,18 @@ A0–A5 暂定；review packet 用 HTML；检查文档可进入公开仓库。
   - 未改 white-line 坐标、未改 bank/rule 数值、未新增依赖或 CLI。
 - 2026-12-03 推送 `5a5edf9`（placement 一等化）到 origin/main。
 - 2026-12-03 实现 A1 v0.2：`a2l/a1.py` + `tools/check_a1_input.py` +
-  `schemas/input_lock.schema.json` + `tests/test_a1_input.py`（28 tests）。
-  - LDO 首轮：**CONDITIONAL_PASS**，33 checks，0 blocking / 9 warning；
+  `schemas/input_lock.schema.json` + `tests/test_a1_input.py`（42 tests）。
+  - LDO 首轮：**CONDITIONAL_PASS**，36 checks，0 blocking / 9 warning；
     `input_status=pending_owner_acceptance`，owner 尚未签字；
+  - A 档补强：raw↔overlay、非 MOS 器件、role/group 源一致性、bank 成员集合、
+    单器件 bank 五项交叉核对；`--check` 现在重渲染 packet/markdown，
+    packet 渲染签字人与状态表；CI 增加 A1 步骤；
   - 9 条 warning：4 条是 docs/15 §6.2 已登记的 non-blocking 状态，5 条是
     账本结构/规则分级/映射透明度的新发现（见"待解决"）；均不 blocking；
   - `--check` 已纳入 AGENTS.md 验证清单；`--strict` 当前按设计失败。
 - 2026-12-03 对账：`examples/classa_opamp/classa_opamp.sp` 纳入 Git 并在该目录
   README 引用；4 张过期/重复版本 PNG 移到 `out/legacy-white-line-previews/`（未删除）。
-- 本轮发布检查：134 个 unittest 通过；`verify_ldo.py --rebuild` PASS；
+- 本轮发布检查：148 个 unittest 通过；`verify_ldo.py --rebuild` PASS；
   `build_placement.py --check` PASS；`check_a1_input.py --check` PASS。
 
 ## 仍生效的项目事实与边界
@@ -102,7 +105,9 @@ A0–A5 暂定；review packet 用 HTML；检查文档可进入公开仓库。
   基线早于 A1，且 `verify_ldo --rebuild` 会用同一生成器复算哈希。需要 owner 明确
   "既有基线 grandfather、只拦新增/改版几何"，或暂停重建。当前验证清单按前者执行。
 - A1 新发现：契约 `match=` 与功能 match group 混用；两套 bank 键名；unknowns 账本
-  仍是散文。
+  仍是散文；两个单器件 bank 未标 singleton。
+- A1 B 档遗留（需 owner 定策略）：waiver 机制、A1.8 registry 落点、lock 版本号、
+  `unknowns` 结构化（当前 schema 只允许 string，与 A1.4 冲突）。
 - canonical 几何冲突：11 个 bank 在两个来源中尺寸不同，装配前必须统一。
 - 跨行间距 0 µm 是否符合工艺/设计意图；共享 ring 与相接边界的规则未定。
 - `docs/14` §9 的剩余规则问题：difftap.2、MIM cap、metal/density、NE、owner/reviewer。

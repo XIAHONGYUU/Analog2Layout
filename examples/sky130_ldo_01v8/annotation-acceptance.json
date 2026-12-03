@@ -80,6 +80,18 @@
       "evidence": "41 MOS in contract, 41 in overlay"
     },
     {
+      "id": "parse.raw_netlist",
+      "status": "PASS",
+      "blocking": true,
+      "evidence": "raw netlist agrees with the overlay (41 MOS, same W/L/nf/m)"
+    },
+    {
+      "id": "parse.passive_devices",
+      "status": "PASS",
+      "blocking": true,
+      "evidence": "0 non-MOS source devices declared in the contract"
+    },
+    {
       "id": "counts.baseline",
       "status": "PASS",
       "blocking": true,
@@ -98,6 +110,12 @@
       "evidence": "every device/passive/blackbox is in exactly one group"
     },
     {
+      "id": "coverage.semantics_source",
+      "status": "PASS",
+      "blocking": true,
+      "evidence": "contract role/group equal the overlay"
+    },
+    {
       "id": "coverage.banks",
       "status": "PASS",
       "blocking": true,
@@ -110,10 +128,10 @@
       "evidence": "matched devices carry a match group"
     },
     {
-      "id": "coverage.match_singleton",
+      "id": "coverage.bank_singleton",
       "status": "WARN",
       "blocking": false,
-      "evidence": "single-device match groups: NMOS_3X9_BANK, NMOS_5X0.5_BANK, PMOS_1X10_BANK (confirm they are deliberate)"
+      "evidence": "single-device banks are not marked singleton in bank-specs: NMOS_3X9_BANK, PMOS_1X10_BANK"
     },
     {
       "id": "semantics.model_well",
@@ -220,7 +238,7 @@
   ],
   "blocking": [],
   "warnings": [
-    "coverage.match_singleton",
+    "coverage.bank_singleton",
     "blackboxes.placeholder",
     "ledger.unknowns",
     "ledger.decisions",
@@ -248,7 +266,27 @@
     "White-line is layout intent, not DRC/LVS/PEX signoff."
   ],
   "artifacts": {
-    "packet_sha256": "ca0fcd9f8540b17db49d870ca7707c51af15f35c240c73db37cb2c89262d0183"
+    "packet_sha256": "6d49e79a72c74f475ff953803fff8b3bdd5c14d6f84c5f834b8ff29697223533"
   },
-  "signed_by": {}
+  "signed_by": {},
+  "status_counts": {
+    "mos": {
+      "proposal": 0,
+      "sampled": 41,
+      "confirmed": 0,
+      "placeholder": 0
+    },
+    "passive": {
+      "proposal": 0,
+      "sampled": 3,
+      "confirmed": 2,
+      "placeholder": 0
+    },
+    "blackbox": {
+      "proposal": 0,
+      "sampled": 0,
+      "confirmed": 0,
+      "placeholder": 2
+    }
+  }
 }

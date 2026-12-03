@@ -15,6 +15,7 @@ Not DRC/LVS/PEX.  Rule values are read from the contract, never invented.
 
 from __future__ import annotations
 
+import copy
 import hashlib
 import json
 import re
@@ -211,6 +212,7 @@ class Acceptance:
     input_status: str = "pending_owner_acceptance"
     artifacts: dict[str, str] = field(default_factory=dict)
     signed_by: dict[str, Any] = field(default_factory=dict)
+    status_counts: dict[str, dict[str, int]] = field(default_factory=dict)
 
     @property
     def blocking(self) -> list[Check]:
@@ -246,6 +248,7 @@ class Acceptance:
             "assumptions": list(self.assumptions),
             "artifacts": dict(self.artifacts),
             "signed_by": dict(self.signed_by),
+            "status_counts": {k: dict(v) for k, v in self.status_counts.items()},
         }
 
 
@@ -316,7 +319,7 @@ class A1Context:
     bank_specs: dict[str, Any] | None = None
     schema: dict[str, Any] | None = None
     netlist: Netlist | None = None
-    missing: tuple[str, ...] = ()
+    raw_netlist: Netlist | None = None
 
 
 def _device_refs(data: dict[str, Any]) -> set[str]:
@@ -325,6 +328,29 @@ def _device_refs(data: dict[str, Any]) -> set[str]:
         | {p["name"] for p in data.get("passives", [])}
         | {b["name"] for b in data.get("blackboxes", [])}
     )
+
+
+_STATUS_BUCKETS = ("proposal", "sampled", "confirmed", "placeholder")
+
+
+def _status_bucket(status: Any) -> str:
+    """Collapse review statuses into the four buckets docs/15 §A1.7 asks for."""
+
+    text = str(status or "").strip().lower()
+    if "placeholder" in text or text in {"placeholder", "estimated"}:
+        return "placeholder"
+    if text.startswith("sampled"):
+        return "sampled"
+    if text.startswith("user_confirmed"):
+        return "confirmed"
+    return "proposal"  # proposal / draft / unset
+
+
+def _bucket_counts(items: list[dict[str, Any]]) -> dict[str, int]:
+    counts = {bucket: 0 for bucket in _STATUS_BUCKETS}
+    for item in items:
+        counts[_status_bucket(item.get("review_status") or item.get("status"))] += 1
+    return counts
 
 
 def evaluate(
@@ -478,6 +504,46 @@ def evaluate(
         blocking=True,
     )
 
+    # raw netlist must agree with the overlay it was annotated from
+    if ctx.raw_netlist is None:
+        add("parse.raw_netlist", "FAIL", "raw netlist not parsed", blocking=True)
+    else:
+        raw = {d.name: d for d in ctx.raw_netlist.devices if d.kind == "mos"}
+        raw_missing = sorted(set(raw) - set(overlay))
+        raw_extra = sorted(set(overlay) - set(raw))
+        raw_drift = sorted(
+            name
+            for name in set(raw) & set(overlay)
+            if (
+                abs(raw[name].w_um - overlay[name].w_um) > 1e-9
+                or abs(raw[name].l_um - overlay[name].l_um) > 1e-9
+                or raw[name].nf != overlay[name].nf
+                or raw[name].m != overlay[name].m
+            )
+        )
+        raw_ok = not raw_missing and not raw_extra and not raw_drift
+        add(
+            "parse.raw_netlist",
+            "PASS" if raw_ok else "FAIL",
+            f"raw netlist agrees with the overlay ({len(raw)} MOS, same W/L/nf/m)"
+            if raw_ok
+            else f"raw-only: {raw_missing[:5]}; overlay-only: {raw_extra[:5]}; drift: {raw_drift[:5]}",
+            blocking=True,
+        )
+
+    # non-MOS devices in the source must be declared in the contract
+    source_passives = sorted(d.name for d in (netlist.devices if netlist else []) if d.kind != "mos")
+    declared_objects = {p.get("name") for p in passives} | {b.get("name") for b in blackboxes}
+    undeclared = [name for name in source_passives if name not in declared_objects]
+    add(
+        "parse.passive_devices",
+        "PASS" if not undeclared else "FAIL",
+        f"{len(source_passives)} non-MOS source devices declared in the contract"
+        if not undeclared
+        else f"source devices with no passive/blackbox entry: {', '.join(undeclared)}",
+        blocking=True,
+    )
+
     # -- counts (A1.3 baseline) ------------------------------------------
     counts = {
         "devices": len(devices),
@@ -539,6 +605,24 @@ def evaluate(
         blocking=True,
     )
 
+    semantic_drift = []
+    for d in devices:
+        device = overlay.get(d.get("name"))
+        if device is None:
+            continue
+        if (device.role or "") != d.get("role"):
+            semantic_drift.append(f"{d['name']}: role {device.role!r} → {d.get('role')!r}")
+        if (device.group or "") != d.get("group"):
+            semantic_drift.append(f"{d['name']}: group {device.group!r} → {d.get('group')!r}")
+    add(
+        "coverage.semantics_source",
+        "PASS" if not semantic_drift else "FAIL",
+        "contract role/group equal the overlay"
+        if not semantic_drift
+        else f"{len(semantic_drift)} drift(s): " + "; ".join(semantic_drift[:5]),
+        blocking=True,
+    )
+
     no_bank = sorted(d.get("name", "?") for d in devices if not d.get("bank"))
     spec_banks = (ctx.bank_specs or {}).get("banks", {}) if ctx.bank_specs else {}
     spec_members = {
@@ -546,22 +630,40 @@ def evaluate(
     }
     unmapped = sorted(b for b in banks if b and b not in spec_banks)
     aliases: list[str] = []
+    alias_map: dict[str, str] = {}
     unresolved = []
     for bank in unmapped:
         members = tuple(sorted(d["name"] for d in devices if d.get("bank") == bank))
         match = [key for key, value in spec_members.items() if value == members]
         if match:
             aliases.append(f"{bank} → {match[0]}")
+            alias_map[bank] = match[0]
         else:
             unresolved.append(bank)
-    alias_targets = {alias.split("→")[1].strip() for alias in aliases}
+    alias_targets = set(alias_map.values())
     unused = sorted(set(spec_banks) - set(banks) - alias_targets)
+    members_by_bank: dict[str, list[str]] = {}
+    for d in devices:
+        if d.get("bank"):
+            members_by_bank.setdefault(d["bank"], []).append(d["name"])
+    member_drift = []
+    for bank, members in members_by_bank.items():
+        spec = spec_banks.get(bank)
+        if spec is None:
+            continue
+        expected_members = sorted(spec.get("members", []))
+        if expected_members and expected_members != sorted(members):
+            member_drift.append(
+                f"{bank}: bank-specs {expected_members} vs contract {sorted(members)}"
+            )
     bank_problems = []
     if no_bank:
         bank_problems.append(f"MOS without bank: {', '.join(no_bank[:6])}")
     if unresolved:
         bank_problems.append(f"bank not in bank-specs: {', '.join(unresolved)}")
-    if unresolved or no_bank:
+    if member_drift:
+        bank_problems.append("member drift: " + "; ".join(member_drift[:4]))
+    if unresolved or no_bank or member_drift:
         add("coverage.banks", "FAIL", "; ".join(bank_problems), blocking=True)
     else:
         add(
@@ -585,13 +687,18 @@ def evaluate(
         else f"matched without match=: {', '.join(matched_without_group[:6])}",
         blocking=True,
     )
-    match_groups = Counter(d.get("match") for d in devices if d.get("match"))
-    singleton_match = sorted(k for k, c in match_groups.items() if c == 1)
-    if singleton_match:
+    singleton_banks = sorted(bank for bank, count in banks.items() if bank and count == 1)
+    undeclared_singletons = []
+    for bank in singleton_banks:
+        spec = spec_banks.get(bank) or spec_banks.get(alias_map.get(bank, ""), {})
+        if spec.get("kind") != "output_bank" and not spec.get("singleton"):
+            undeclared_singletons.append(bank)
+    if undeclared_singletons:
         add(
-            "coverage.match_singleton",
+            "coverage.bank_singleton",
             "WARN",
-            f"single-device match groups: {', '.join(singleton_match)} (confirm they are deliberate)",
+            f"single-device banks are not marked singleton in bank-specs: "
+            f"{', '.join(undeclared_singletons)}",
         )
 
     # -- A1.3 / A1.6 semantics -------------------------------------------
@@ -807,6 +914,12 @@ def evaluate(
         else:
             add("semantics.match_mapping", "PASS", "contract match= equals the overlay match groups")
 
+    status_counts = {
+        "mos": _bucket_counts(devices),
+        "passive": _bucket_counts(passives),
+        "blackbox": _bucket_counts(blackboxes),
+    }
+
     # -- verdict ----------------------------------------------------------
     blocked = bool(missing_required)
     recommendation = _recommend(checks, blocked=blocked)
@@ -821,6 +934,7 @@ def evaluate(
         assumptions=assumptions,
         recommendation=recommendation,
         input_status=input_status,
+        status_counts=status_counts,
     )
 
 
@@ -876,8 +990,9 @@ def load_target(
     schema_path = repo / "schemas/white_line_input.schema.json"
 
     netlist = parse_file(overlay_path) if overlay_path.is_file() else None
+    raw_path = target / "ldo.sp"
+    raw_netlist = parse_file(raw_path) if raw_path.is_file() else None
     lock = build_input_lock(target, root=repo, owner=owner, date=date)
-    missing = tuple(s["id"] for s in lock["sources"] if s["required"] and not s["exists"])
     ctx = A1Context(
         target=_repo_relative(target, repo),
         overlay_sha256=sha256_file(overlay_path) if overlay_path.is_file() else "",
@@ -887,7 +1002,7 @@ def load_target(
         else None,
         schema=json.loads(schema_path.read_text(encoding="utf-8")) if schema_path.is_file() else None,
         netlist=netlist,
-        missing=missing,
+        raw_netlist=raw_netlist,
     )
     return data, ctx
 
@@ -916,10 +1031,35 @@ def acceptance_markdown(acceptance: Acceptance) -> str:
         "",
         f"- stage: **{acceptance.stage}**",
         f"- recommendation: **{acceptance.recommendation}**",
-        f"- input_status: `{acceptance.input_status}` (owner signature required for A1.8)",
+        f"- input_status: `{acceptance.input_status}`",
         f"- counts: {counts.get('devices', 0)} MOS · {counts.get('banks', 0)} banks · "
         f"{counts.get('passives', 0)} passives · {counts.get('blackboxes', 0)} blackboxes · "
         f"{counts.get('groups', 0)} groups",
+        "",
+    ]
+    if acceptance.signed_by:
+        signature = acceptance.signed_by
+        lines.append(
+            f"- signed: **{signature.get('owner')}** on {signature.get('date')} "
+            f"(lock `{str(signature.get('lock_sha256', ''))[:16]}…`; "
+            f"open items: {', '.join(signature.get('open_items') or []) or 'none'})"
+        )
+    labels = {"mos": "MOS", "passive": "Passive", "blackbox": "Blackbox"}
+    lines += [
+        "",
+        "## Review status",
+        "",
+        "| object | proposal | sampled | confirmed | placeholder |",
+        "| --- | ---: | ---: | ---: | ---: |",
+    ]
+    for key in ("mos", "passive", "blackbox"):
+        row = acceptance.status_counts.get(key, {})
+        lines.append(
+            f"| {labels[key]} | "
+            + " | ".join(str(row.get(bucket, 0)) for bucket in _STATUS_BUCKETS)
+            + " |"
+        )
+    lines += [
         "",
         "## Checks",
         "",
@@ -1008,6 +1148,45 @@ def packet_html(acceptance: Acceptance, lock: dict[str, Any]) -> str:
         or "<li>none</li>"
     )
     decisions = sorted({m for c in acceptance.checks for m in re.findall(r"D-\d{3}", c.evidence)})
+    labels = {"mos": "MOS", "passive": "Passive", "blackbox": "Blackbox"}
+    status_rows = "\n".join(
+        f"<tr><td>{labels[key]}</td>"
+        + "".join(
+            f"<td class='num'>{acceptance.status_counts.get(key, {}).get(bucket, 0)}</td>"
+            for bucket in _STATUS_BUCKETS
+        )
+        + "</tr>"
+        for key in ("mos", "passive", "blackbox")
+    )
+    signature = acceptance.signed_by or {}
+    if signature:
+        open_items = signature.get("open_items") or []
+        owner_note = (
+            f"<b>已签字：accepted_for_geometry</b> · owner {_esc(signature.get('owner', '?'))}"
+            f" · date {_esc(signature.get('date', '?'))}"
+            f" · open items: {_esc(', '.join(open_items) or 'none')}"
+            f"<br><span class=\"sub\">lock sha256 {_esc(str(signature.get('lock_sha256', ''))[:16])}…"
+            " · 签字只覆盖 A1 输入，不覆盖几何或 DRC/LVS/PEX</span>"
+        )
+        decision_request = "阶段门已由 owner 签署；如输入变化，`--check` 会失败并需要重跑。"
+        signature_block = (
+            f"<b>Owner 签字</b>：{_esc(signature.get('owner', ''))}"
+            f" · {_esc(signature.get('date', ''))}"
+            f" · input_status <code>{_esc(acceptance.input_status)}</code>"
+        )
+    else:
+        owner_note = (
+            "<b>推荐结论：" + _esc(verdict) + "</b>"
+            + f" · input_status <code>{_esc(acceptance.input_status)}</code><br>"
+            + '<span class="sub">待 owner 决定：accept / conditional accept / reject。'
+            "检查器只给证据，不签阶段门。</span>"
+        )
+        decision_request = "待决：accept / conditional accept / reject。"
+        signature_block = (
+            "<b>Owner 签字</b>：<br>"
+            "accept <span></span> conditional accept <span></span> reject <span></span><br>"
+            "owner <span></span> date <span></span>"
+        )
 
     return f"""<!doctype html>
 <html lang="zh-CN">
@@ -1059,8 +1238,7 @@ def packet_html(acceptance: Acceptance, lock: dict[str, Any]) -> str:
 <p class="sub">阶段门 A1 · 目标 {_esc(acceptance.target)} · owner {_esc(lock.get('owner', 'unassigned'))} · date {_esc(lock.get('date', ''))} · 检查器版本 {A1_FORMAT}</p>
 
 <div class="banner {verdict_class}">
-  <b>推荐结论：{_esc(verdict)}</b> · input_status <code>{_esc(acceptance.input_status)}</code><br>
-  <span class="sub">待 owner 决定：accept / conditional accept / reject。检查器只给证据，不签阶段门。</span>
+  {owner_note}
 </div>
 
 <div class="grid">
@@ -1076,6 +1254,13 @@ def packet_html(acceptance: Acceptance, lock: dict[str, Any]) -> str:
   <thead><tr><th>Item</th><th class="num">当前</th><th class="num">A1 基线</th></tr></thead>
   <tbody>{count_rows}</tbody>
 </table></div>
+
+<h2>状态表</h2>
+<div class="panel"><table>
+  <thead><tr><th>对象</th><th class="num">proposal</th><th class="num">sampled</th><th class="num">confirmed</th><th class="num">placeholder</th></tr></thead>
+  <tbody>{status_rows}</tbody>
+</table></div>
+<p class="note">{decision_request}</p>
 
 <h2>Source identity</h2>
 <div class="panel"><table>
@@ -1118,9 +1303,7 @@ def packet_html(acceptance: Acceptance, lock: dict[str, Any]) -> str:
 </table></div>
 
 <div class="sign">
-  <b>Owner 签字</b>：<br>
-  accept <span></span> conditional accept <span></span> reject <span></span><br>
-  owner <span></span> date <span></span>
+  {signature_block}
 </div>
 
 <footer>
@@ -1158,3 +1341,78 @@ def write_acceptance(
     md_path.write_text(acceptance_markdown(acceptance), encoding="utf-8")
     lock_path.write_text(json.dumps(lock, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return {"json": json_path, "markdown": md_path, "lock": lock_path, "packet": packet}
+
+
+def verify_artifacts(
+    acceptance: Acceptance,
+    lock: dict[str, Any],
+    *,
+    out_dir: str | Path,
+    packet_path: str | Path,
+) -> list[str]:
+    """Recompute the acceptance artifacts and report every drift.
+
+    Covers what ``--check`` must not trust: the check list, the markdown, the
+    packet bytes and the lock hashes.  A signed acceptance is re-signed from the
+    committed ``signed_by`` block before comparing, so a signature is not drift.
+    """
+
+    out = Path(out_dir)
+    packet = Path(packet_path)
+    json_path = out / "annotation-acceptance.json"
+    md_path = out / "annotation-acceptance.md"
+    lock_path = out / "input-lock.json"
+    problems: list[str] = []
+
+    for path, label in (
+        (json_path, "annotation-acceptance.json"),
+        (md_path, "annotation-acceptance.md"),
+        (lock_path, "input-lock.json"),
+        (packet, "a1-review-packet.html"),
+    ):
+        if not path.is_file():
+            problems.append(f"missing {label}")
+    if problems:
+        return problems
+
+    committed = json.loads(json_path.read_text(encoding="utf-8"))
+    if committed.get("signed_by"):
+        acceptance = copy.copy(acceptance)
+        acceptance.signed_by = dict(committed["signed_by"])
+        acceptance.input_status = committed.get("input_status", acceptance.input_status)
+    elif committed.get("input_status") != acceptance.input_status:
+        problems.append(
+            f"input_status drifted: {committed.get('input_status')} vs {acceptance.input_status}"
+        )
+
+    recomputed = acceptance.to_dict()
+    for key in ("counts", "recommendation", "checks", "status_counts"):
+        if committed.get(key) != recomputed.get(key):
+            problems.append(f"annotation-acceptance.json drifted at {key!r}")
+    if committed.get("input_status") != acceptance.input_status:
+        problems.append("annotation-acceptance.json input_status is stale")
+    if committed.get("signed_by") != acceptance.signed_by:
+        problems.append("annotation-acceptance.json signed_by is stale")
+
+    committed_lock = json.loads(lock_path.read_text(encoding="utf-8"))
+    committed_sources = {
+        (s.get("id"), s.get("path"), s.get("sha256")) for s in committed_lock.get("sources", [])
+    }
+    current_sources = {
+        (s.get("id"), s.get("path"), s.get("sha256")) for s in lock.get("sources", [])
+    }
+    if committed_sources != current_sources:
+        problems.append("input-lock.json source hashes are stale")
+
+    expected_packet = packet_html(acceptance, committed_lock).encode("utf-8")
+    if packet.read_bytes() != expected_packet:
+        problems.append("a1-review-packet.html does not match the current renderer/inputs")
+    stored_packet = (committed.get("artifacts") or {}).get("packet_sha256")
+    if stored_packet and stored_packet != sha256_bytes(expected_packet):
+        problems.append("annotation-acceptance.json packet_sha256 is stale")
+
+    expected_markdown = acceptance_markdown(acceptance)
+    if md_path.read_text(encoding="utf-8") != expected_markdown:
+        problems.append("annotation-acceptance.md is stale")
+
+    return problems

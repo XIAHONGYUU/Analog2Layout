@@ -31,23 +31,14 @@ if str(ROOT) not in sys.path:
 
 from a2l.a1 import (  # noqa: E402
     Acceptance,
-    packet_html,
     run_a1,
     sha256_bytes,
-    sha256_file,
+    verify_artifacts,
     write_acceptance,
 )
 
 DEFAULT_TARGET = ROOT / "examples/sky130_ldo_01v8"
 PACKET_NAME = "a1-review-packet.html"
-
-
-def _fingerprint(acceptance: Acceptance) -> dict:
-    return {
-        "counts": acceptance.counts,
-        "recommendation": acceptance.recommendation,
-        "checks": [c.to_dict() for c in acceptance.checks],
-    }
 
 
 def _print_report(acceptance: Acceptance, lock: dict, paths: dict[str, Path] | None) -> None:
@@ -144,44 +135,9 @@ def _check(
 ) -> int:
     """Compare the recomputed result with the committed artifacts."""
 
-    acceptance_path = target / "annotation-acceptance.json"
-    lock_path = target / "input-lock.json"
-    problems: list[str] = []
-
-    if not acceptance_path.is_file():
-        problems.append(f"missing {acceptance_path.relative_to(ROOT)}")
-    if not lock_path.is_file():
-        problems.append(f"missing {lock_path.relative_to(ROOT)}")
-    if not packet_path.is_file():
-        problems.append(f"missing {packet_path.relative_to(ROOT)}")
-
-    if acceptance_path.is_file():
-        committed = json.loads(acceptance_path.read_text(encoding="utf-8"))
-        have = _fingerprint(acceptance)
-        for key in ("counts", "recommendation", "checks"):
-            if committed.get(key) != have[key]:
-                problems.append(f"annotation-acceptance.json drifted at {key!r}")
-        stored_packet = (committed.get("artifacts") or {}).get("packet_sha256")
-        if not stored_packet:
-            problems.append("annotation-acceptance.json has no packet_sha256")
-        elif packet_path.is_file() and sha256_file(packet_path) != stored_packet:
-            problems.append("a1-review-packet.html is stale (hash mismatch)")
-        if committed.get("input_status") != acceptance.input_status and not committed.get("signed_by"):
-            problems.append(
-                f"input_status drifted: {committed.get('input_status')} vs {acceptance.input_status}"
-            )
-
-    if lock_path.is_file():
-        committed_lock = json.loads(lock_path.read_text(encoding="utf-8"))
-        committed_sources = {
-            (s.get("id"), s.get("path"), s.get("sha256")) for s in committed_lock.get("sources", [])
-        }
-        current_sources = {
-            (s.get("id"), s.get("path"), s.get("sha256")) for s in lock.get("sources", [])
-        }
-        if committed_sources != current_sources:
-            problems.append("input-lock.json source hashes are stale")
-
+    problems = verify_artifacts(
+        acceptance, lock, out_dir=target, packet_path=packet_path
+    )
     if problems:
         print("A1 CHECK: FAIL")
         for problem in problems:
@@ -189,16 +145,17 @@ def _check(
         print("  run: python3 tools/check_a1_input.py")
         return 1
 
-    hard_fail = acceptance.recommendation in {"FAIL", "BLOCKED"}
-    strict_fail = strict and bool(acceptance.warnings)
-    status = "FAIL" if hard_fail else ("CONDITIONAL_PASS" if acceptance.warnings else "PASS")
-    if strict_fail:
-        status = "FAIL"
+    if strict and acceptance.warnings:
+        print(
+            f"A1 CHECK: FAIL — --strict treats {len(acceptance.warnings)} warnings as failure"
+        )
+        return 1
+    status = "CONDITIONAL_PASS" if acceptance.warnings else "PASS"
     print(
         f"A1 CHECK: {status} — artifacts current, {len(acceptance.checks)} checks, "
         f"{len(acceptance.warnings)} warnings"
     )
-    return 1 if strict_fail else 0
+    return 0
 
 
 if __name__ == "__main__":

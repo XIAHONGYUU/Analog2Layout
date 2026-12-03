@@ -2,8 +2,17 @@
 
 - stage: **A1**
 - recommendation: **CONDITIONAL_PASS**
-- input_status: `pending_owner_acceptance` (owner signature required for A1.8)
+- input_status: `pending_owner_acceptance`
 - counts: 41 MOS · 12 banks · 5 passives · 2 blackboxes · 9 groups
+
+
+## Review status
+
+| object | proposal | sampled | confirmed | placeholder |
+| --- | ---: | ---: | ---: | ---: |
+| MOS | 0 | 41 | 0 | 0 |
+| Passive | 0 | 3 | 2 | 0 |
+| Blackbox | 0 | 0 | 0 | 2 |
 
 ## Checks
 
@@ -19,12 +28,15 @@
 | `parse.fingers` | PASS | yes | fingers == nf × m |
 | `parse.input_matches_source` | PASS | yes | contract W/L/nf/m matches overlay |
 | `parse.device_set` | PASS | yes | 41 MOS in contract, 41 in overlay |
+| `parse.raw_netlist` | PASS | yes | raw netlist agrees with the overlay (41 MOS, same W/L/nf/m) |
+| `parse.passive_devices` | PASS | yes | 0 non-MOS source devices declared in the contract |
 | `counts.baseline` | PASS | yes | 41 devices / 12 banks / 5 passives / 2 blackboxes / 9 groups match the A1 baseline |
 | `coverage.roles` | PASS | yes | all devices have a known role |
 | `coverage.groups` | PASS | yes | every device/passive/blackbox is in exactly one group |
+| `coverage.semantics_source` | PASS | yes | contract role/group equal the overlay |
 | `coverage.banks` | PASS | yes | 12 banks, all mapped to bank-specs; aliases: NMOS_5X0.5_BANK → PASS_XM61 |
 | `coverage.match` | PASS | yes | matched devices carry a match group |
-| `coverage.match_singleton` | WARN | no | single-device match groups: NMOS_3X9_BANK, NMOS_5X0.5_BANK, PMOS_1X10_BANK (confirm they are deliberate) |
+| `coverage.bank_singleton` | WARN | no | single-device banks are not marked singleton in bank-specs: NMOS_3X9_BANK, PMOS_1X10_BANK |
 | `semantics.model_well` | PASS | yes | nmos→PW / pmos→NW for all devices (type from the model, not the name) |
 | `semantics.sd_mode` | PASS | yes | explicit sd_mode on every device |
 | `semantics.dnw_class` | PASS | no | DNW class in {DNW1, DNW2, none} |
@@ -49,7 +61,7 @@
 
 ## Warnings (non-blocking)
 
-- `coverage.match_singleton`: single-device match groups: NMOS_3X9_BANK, NMOS_5X0.5_BANK, PMOS_1X10_BANK (confirm they are deliberate)
+- `coverage.bank_singleton`: single-device banks are not marked singleton in bank-specs: NMOS_3X9_BANK, PMOS_1X10_BANK
 - `blackboxes.placeholder`: x1, x2 are user-confirmed placeholders, not LEF/GDS
 - `ledger.unknowns`: 4 prose unknowns without U-id/owner/blocking; A1.4 asks for structured entries
 - `ledger.decisions`: contract references no D-xxx decision; generator choices are not traceable (docs/15 §A1.4)

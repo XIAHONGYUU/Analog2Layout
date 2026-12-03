@@ -283,7 +283,7 @@ packet 与验收记录放在同一目录，便于 owner 评审和版本化；早
 | 核心检查 | `a2l/a1.py` | 纯函数 `evaluate()`；解析 overlay、比对契约、生成报告 |
 | CLI | `tools/check_a1_input.py` | `--check` 复算并比对已提交产物；`--strict` 让 warning 也失败 |
 | lock schema | `schemas/input_lock.schema.json` | 源文件 / hash / 必选标记 |
-| 测试 | `tests/test_a1_input.py` | 真目标 + 14 个负例 + packet 转义 + 工具集成 |
+| 测试 | `tests/test_a1_input.py` | 42 个：真目标 + 19 个负例 + packet 转义 + 产物漂移检测 |
 
 ```bash
 python3 tools/check_a1_input.py            # 重写 lock/acceptance/packet
@@ -302,11 +302,23 @@ python3 tools/check_a1_input.py --accept --owner <name>   # owner 签字，A1.8
 - 第一轮 9 条 warning 中，4 条是 §6.2 已登记的 non-blocking 状态
   （overlay PROPOSAL、x1/x2 placeholder、passive draft、ports pending），
   5 条是账本/规则分级/映射透明度的新发现；均不 blocking。
+- `--check` 会重渲染 packet 与 markdown 再比对，不只比 JSON；
+  代码/模板改动导致的漂移也会失败。CI 有独立步骤。
+
+A 档补强（同日，36 checks）：检查器不再只验证“契约自洽”，还做四组交叉核对：
+
+| 检查 | 内容 |
+| --- | --- |
+| `parse.raw_netlist` | 解析 `ldo.sp` 并与 overlay 比器件集合和 W/L/nf/m |
+| `parse.passive_devices` | 源里的非 MOS 器件必须落在 passives/blackboxes |
+| `coverage.semantics_source` | 契约的 role/group 必须等于 overlay |
+| `coverage.banks` | 同名 bank 的成员集合必须等于 bank-specs（不只比键名） |
+| `coverage.bank_singleton` | 单器件 bank 必须在 bank-specs 显式标 singleton |
 
 ## 11. 首轮发现
 
 `CONDITIONAL_PASS`，0 blocking、9 warnings。除 §6.2 已登记的状态外，checker 额外
-暴露了四件事：
+暴露了五件事：
 
 1. `match=` 在契约里实际存的是 **bank key**：14 个与 overlay 的功能 match group
    不同，27 个是 overlay 没有而契约新增的；功能 match 目前只存在于 overlay。
@@ -317,6 +329,8 @@ python3 tools/check_a1_input.py --accept --owner <name>   # owner 签字，A1.8
    引用为零。A1.4 要求显式账本，当前只做到“记录”，没做到“可追踪”。
 4. `rules` 只有 source/source_version，没有逐条 grade；ring/pass_ring 等
    heuristic 与 PDK 事实仍混在同一对象里（D-021）。
+5. `NMOS_3X9_BANK`、`PMOS_1X10_BANK` 是单器件 bank，但 bank-specs 没有
+   `singleton` 标记；A1.3 要求显式。
 
 ## 12. 待确认
 

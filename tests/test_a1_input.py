@@ -19,8 +19,10 @@ from a2l.a1 import (
     packet_html,
     run_a1,
     validate_json_schema,
+    verify_artifacts,
     write_acceptance,
 )
+from a2l.netlist import parse_text
 
 ROOT = Path(__file__).resolve().parent.parent
 LDO = ROOT / "examples/sky130_ldo_01v8"
@@ -254,3 +256,163 @@ class ToolTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CrossCheckTest(unittest.TestCase):
+    """The gate must compare the contract with its sources, not only itself."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.data, cls.ctx = load_target(LDO, root=ROOT)
+
+    def _evaluate(self, data=None, ctx=None):
+        return evaluate(data or self.data, ctx or self.ctx)
+
+    def test_bank_member_drift_fails(self):
+        import copy
+
+        specs = copy.deepcopy(self.ctx.bank_specs)
+        specs["banks"]["PMOS_1X7_BANK"]["members"] = ["XM1"]
+        ctx = copy.copy(self.ctx)
+        ctx.bank_specs = specs
+        acceptance = evaluate(self.data, ctx)
+        self.assertEqual(status_of(acceptance, "coverage.banks"), "FAIL")
+
+    def test_role_drift_from_overlay_fails(self):
+        import copy
+
+        data = copy.deepcopy(self.data)
+        data["devices"][0]["role"] = "cascode"
+        self.assertEqual(status_of(self._evaluate(data), "coverage.semantics_source"), "FAIL")
+
+    def test_group_drift_from_overlay_fails(self):
+        import copy
+
+        data = copy.deepcopy(self.data)
+        victim = data["devices"][0]["name"]
+        data["devices"][0]["group"] = "BIAS"
+        for group in data["groups"]:
+            if victim in group["members"]:
+                group["members"].remove(victim)
+            if group["name"] == "BIAS":
+                group["members"].append(victim)
+        self.assertEqual(status_of(self._evaluate(data), "coverage.semantics_source"), "FAIL")
+
+    def test_undeclared_source_passive_fails(self):
+        import copy
+
+        text = (LDO / "netlistlabel-overlay/ldo.annotated.sp").read_text(encoding="utf-8")
+        ctx = copy.copy(self.ctx)
+        ctx.netlist = parse_text(text.replace(".ends", "C99 VOUT AVSS 5p\n.ends"), path="x")
+        acceptance = evaluate(self.data, ctx)
+        self.assertEqual(status_of(acceptance, "parse.passive_devices"), "FAIL")
+
+    def test_raw_netlist_drift_fails(self):
+        import copy
+
+        text = (LDO / "ldo.sp").read_text(encoding="utf-8")
+        ctx = copy.copy(self.ctx)
+        ctx.raw_netlist = parse_text(text.replace("W=1 ", "W=2 ", 1), path="x")
+        acceptance = evaluate(self.data, ctx)
+        self.assertEqual(status_of(acceptance, "parse.raw_netlist"), "FAIL")
+
+    def test_single_device_bank_is_reported(self):
+        findings = {c.id for c in self._evaluate().warnings}
+        self.assertIn("coverage.bank_singleton", findings)
+
+    def test_check_ids_are_unique(self):
+        ids = [c.id for c in self._evaluate().checks]
+        self.assertEqual(len(ids), len(set(ids)))
+
+
+class PacketSignedTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.data, cls.ctx = load_target(LDO, root=ROOT)
+        cls.acceptance = evaluate(cls.data, cls.ctx)
+
+    def test_unsigned_packet_has_blank_signature(self):
+        html = packet_html(self.acceptance, self.ctx.lock)
+        self.assertIn("Owner 签字", html)
+        self.assertNotIn("已签字", html)
+
+    def test_status_table_is_present(self):
+        html = packet_html(self.acceptance, self.ctx.lock)
+        self.assertIn("状态表", html)
+        for bucket in ("proposal", "sampled", "confirmed", "placeholder"):
+            self.assertIn(bucket, html)
+
+    def test_signed_packet_shows_owner_and_date(self):
+        import copy
+
+        signed = copy.copy(self.acceptance)
+        signed.input_status = "accepted_for_geometry"
+        signed.signed_by = {
+            "owner": "zhang",
+            "date": "2026-12-03",
+            "lock_sha256": "a" * 64,
+            "open_items": ["source.semantic_status"],
+        }
+        html = packet_html(signed, self.ctx.lock)
+        self.assertIn("已签字", html)
+        self.assertIn("zhang", html)
+        self.assertIn("2026-12-03", html)
+        self.assertIn("accepted_for_geometry", html)
+
+
+class ArtifactCheckTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.data, cls.ctx = load_target(LDO, root=ROOT)
+
+    def _written(self, tmp):
+        acceptance, lock = run_a1(LDO, root=ROOT, owner="tester", date="2026-12-03")
+        write_acceptance(
+            acceptance, lock, out_dir=Path(tmp), packet_path=Path(tmp) / "a1-review-packet.html"
+        )
+        return acceptance, lock
+
+    def test_current_artifacts_pass(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            acceptance, lock = self._written(tmp)
+            problems = verify_artifacts(
+                acceptance, lock, out_dir=tmp, packet_path=Path(tmp) / "a1-review-packet.html"
+            )
+            self.assertEqual(problems, [])
+
+    def test_stale_packet_is_detected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            acceptance, lock = self._written(tmp)
+            packet = Path(tmp) / "a1-review-packet.html"
+            packet.write_text(packet.read_text(encoding="utf-8") + "<!-- edited -->", encoding="utf-8")
+            problems = verify_artifacts(acceptance, lock, out_dir=tmp, packet_path=packet)
+            self.assertTrue(any("packet" in p for p in problems), problems)
+
+    def test_stale_markdown_is_detected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            acceptance, lock = self._written(tmp)
+            md = Path(tmp) / "annotation-acceptance.md"
+            md.write_text(md.read_text(encoding="utf-8") + "\nedited\n", encoding="utf-8")
+            problems = verify_artifacts(
+                acceptance, lock, out_dir=tmp, packet_path=Path(tmp) / "a1-review-packet.html"
+            )
+            self.assertTrue(any("annotation-acceptance.md" in p for p in problems), problems)
+
+    def test_signed_artifacts_verify_without_resigning(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            acceptance, lock = run_a1(LDO, root=ROOT, owner="tester", date="2026-12-03")
+            acceptance.input_status = "accepted_for_geometry"
+            acceptance.signed_by = {
+                "owner": "tester",
+                "date": "2026-12-03",
+                "lock_sha256": "b" * 64,
+                "open_items": ["source.semantic_status"],
+            }
+            write_acceptance(
+                acceptance, lock, out_dir=Path(tmp), packet_path=Path(tmp) / "a1-review-packet.html"
+            )
+            unsigned, _ = run_a1(LDO, root=ROOT, owner="tester", date="2026-12-03")
+            problems = verify_artifacts(
+                unsigned, lock, out_dir=tmp, packet_path=Path(tmp) / "a1-review-packet.html"
+            )
+            self.assertEqual(problems, [])

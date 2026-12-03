@@ -48,8 +48,7 @@
 <p class="sub">阶段门 A1 · 目标 examples/sky130_ldo_01v8 · owner unassigned · date 2026-12-03 · 检查器版本 a2l-a1-acceptance/1</p>
 
 <div class="banner warn">
-  <b>推荐结论：CONDITIONAL_PASS</b> · input_status <code>pending_owner_acceptance</code><br>
-  <span class="sub">待 owner 决定：accept / conditional accept / reject。检查器只给证据，不签阶段门。</span>
+  <b>推荐结论：CONDITIONAL_PASS</b> · input_status <code>pending_owner_acceptance</code><br><span class="sub">待 owner 决定：accept / conditional accept / reject。检查器只给证据，不签阶段门。</span>
 </div>
 
 <div class="grid">
@@ -69,6 +68,15 @@
 <tr><td>blackboxes</td><td class='num'>2</td><td class='num'>2</td></tr>
 <tr><td>groups</td><td class='num'>9</td><td class='num'>9</td></tr></tbody>
 </table></div>
+
+<h2>状态表</h2>
+<div class="panel"><table>
+  <thead><tr><th>对象</th><th class="num">proposal</th><th class="num">sampled</th><th class="num">confirmed</th><th class="num">placeholder</th></tr></thead>
+  <tbody><tr><td>MOS</td><td class='num'>0</td><td class='num'>41</td><td class='num'>0</td><td class='num'>0</td></tr>
+<tr><td>Passive</td><td class='num'>0</td><td class='num'>3</td><td class='num'>2</td><td class='num'>0</td></tr>
+<tr><td>Blackbox</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td class='num'>2</td></tr></tbody>
+</table></div>
+<p class="note">待决：accept / conditional accept / reject。</p>
 
 <h2>Source identity</h2>
 <div class="panel"><table>
@@ -91,7 +99,7 @@
   </section>
   <section>
     <h2>Non-blocking / warnings</h2>
-    <div class="panel"><ul><li><code>coverage.match_singleton</code> — single-device match groups: NMOS_3X9_BANK, NMOS_5X0.5_BANK, PMOS_1X10_BANK (confirm they are deliberate)</li><li><code>blackboxes.placeholder</code> — x1, x2 are user-confirmed placeholders, not LEF/GDS</li><li><code>ledger.unknowns</code> — 4 prose unknowns without U-id/owner/blocking; A1.4 asks for structured entries</li><li><code>ledger.decisions</code> — contract references no D-xxx decision; generator choices are not traceable (docs/15 §A1.4)</li><li><code>rules.heuristic_split</code> — no per-rule grade field; ring/pass_ring values mix PDK facts and heuristics (docs/14 §, D-021)</li><li><code>source.semantic_status</code> — overlay is 'PROPOSAL, NOT APPROVED'; review is 'sampled human review: 44 device + 6 net + 8 port; not global accuracy'</li><li><code>geometry.passive_status</code> — 5/5 passive blocks are draft in bank-specs (XC1, XC3, XR4, XR5, XR6); the XR_GROUP freeze lives in passive-banks/XR_GROUP_FROZEN.md, not in bank-specs</li><li><code>geometry.ports_pending</code> — ports pending for 12/12 banks; deferred explicitly, blocking for routing (not A1)</li><li><code>semantics.match_mapping</code> — contract match= carries bank keys: 14 differ from the overlay and 27 are added where the overlay has no match; the functional match groups live only in the overlay (bank map is in bank-specs.json)</li></ul></div>
+    <div class="panel"><ul><li><code>coverage.bank_singleton</code> — single-device banks are not marked singleton in bank-specs: NMOS_3X9_BANK, PMOS_1X10_BANK</li><li><code>blackboxes.placeholder</code> — x1, x2 are user-confirmed placeholders, not LEF/GDS</li><li><code>ledger.unknowns</code> — 4 prose unknowns without U-id/owner/blocking; A1.4 asks for structured entries</li><li><code>ledger.decisions</code> — contract references no D-xxx decision; generator choices are not traceable (docs/15 §A1.4)</li><li><code>rules.heuristic_split</code> — no per-rule grade field; ring/pass_ring values mix PDK facts and heuristics (docs/14 §, D-021)</li><li><code>source.semantic_status</code> — overlay is 'PROPOSAL, NOT APPROVED'; review is 'sampled human review: 44 device + 6 net + 8 port; not global accuracy'</li><li><code>geometry.passive_status</code> — 5/5 passive blocks are draft in bank-specs (XC1, XC3, XR4, XR5, XR6); the XR_GROUP freeze lives in passive-banks/XR_GROUP_FROZEN.md, not in bank-specs</li><li><code>geometry.ports_pending</code> — ports pending for 12/12 banks; deferred explicitly, blocking for routing (not A1)</li><li><code>semantics.match_mapping</code> — contract match= carries bank keys: 14 differ from the overlay and 27 are added where the overlay has no match; the functional match groups live only in the overlay (bank map is in bank-specs.json)</li></ul></div>
   </section>
 </div>
 
@@ -125,12 +133,15 @@
 <tr><td><code>parse.fingers</code></td><td><span class="pill ok">PASS</span></td><td>yes</td><td>fingers == nf × m</td></tr>
 <tr><td><code>parse.input_matches_source</code></td><td><span class="pill ok">PASS</span></td><td>yes</td><td>contract W/L/nf/m matches overlay</td></tr>
 <tr><td><code>parse.device_set</code></td><td><span class="pill ok">PASS</span></td><td>yes</td><td>41 MOS in contract, 41 in overlay</td></tr>
+<tr><td><code>parse.raw_netlist</code></td><td><span class="pill ok">PASS</span></td><td>yes</td><td>raw netlist agrees with the overlay (41 MOS, same W/L/nf/m)</td></tr>
+<tr><td><code>parse.passive_devices</code></td><td><span class="pill ok">PASS</span></td><td>yes</td><td>0 non-MOS source devices declared in the contract</td></tr>
 <tr><td><code>counts.baseline</code></td><td><span class="pill ok">PASS</span></td><td>yes</td><td>41 devices / 12 banks / 5 passives / 2 blackboxes / 9 groups match the A1 baseline</td></tr>
 <tr><td><code>coverage.roles</code></td><td><span class="pill ok">PASS</span></td><td>yes</td><td>all devices have a known role</td></tr>
 <tr><td><code>coverage.groups</code></td><td><span class="pill ok">PASS</span></td><td>yes</td><td>every device/passive/blackbox is in exactly one group</td></tr>
+<tr><td><code>coverage.semantics_source</code></td><td><span class="pill ok">PASS</span></td><td>yes</td><td>contract role/group equal the overlay</td></tr>
 <tr><td><code>coverage.banks</code></td><td><span class="pill ok">PASS</span></td><td>yes</td><td>12 banks, all mapped to bank-specs; aliases: NMOS_5X0.5_BANK → PASS_XM61</td></tr>
 <tr><td><code>coverage.match</code></td><td><span class="pill ok">PASS</span></td><td>yes</td><td>matched devices carry a match group</td></tr>
-<tr><td><code>coverage.match_singleton</code></td><td><span class="pill warn">WARN</span></td><td>no</td><td>single-device match groups: NMOS_3X9_BANK, NMOS_5X0.5_BANK, PMOS_1X10_BANK (confirm they are deliberate)</td></tr>
+<tr><td><code>coverage.bank_singleton</code></td><td><span class="pill warn">WARN</span></td><td>no</td><td>single-device banks are not marked singleton in bank-specs: NMOS_3X9_BANK, PMOS_1X10_BANK</td></tr>
 <tr><td><code>semantics.model_well</code></td><td><span class="pill ok">PASS</span></td><td>yes</td><td>nmos→PW / pmos→NW for all devices (type from the model, not the name)</td></tr>
 <tr><td><code>semantics.sd_mode</code></td><td><span class="pill ok">PASS</span></td><td>yes</td><td>explicit sd_mode on every device</td></tr>
 <tr><td><code>semantics.dnw_class</code></td><td><span class="pill ok">PASS</span></td><td>no</td><td>DNW class in {DNW1, DNW2, none}</td></tr>
@@ -151,9 +162,7 @@
 </table></div>
 
 <div class="sign">
-  <b>Owner 签字</b>：<br>
-  accept <span></span> conditional accept <span></span> reject <span></span><br>
-  owner <span></span> date <span></span>
+  <b>Owner 签字</b>：<br>accept <span></span> conditional accept <span></span> reject <span></span><br>owner <span></span> date <span></span>
 </div>
 
 <footer>
