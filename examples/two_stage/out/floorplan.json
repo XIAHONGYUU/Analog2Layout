@@ -127,6 +127,7 @@
       "y": 44.5,
       "w": 33.541,
       "h": 22.361,
+      "fold": 1,
       "area_um2": 825.0,
       "proposed": false,
       "detail": "1.5 pF"
@@ -141,6 +142,7 @@
       "y": 71.861,
       "w": 7.28,
       "h": 10.5,
+      "fold": 1,
       "area_um2": 126.79,
       "proposed": false,
       "detail": "40/1 nf=4"
@@ -155,6 +157,7 @@
       "y": 71.861,
       "w": 6.188,
       "h": 8.925,
+      "fold": 1,
       "area_um2": 0.0,
       "proposed": true,
       "detail": ""
@@ -169,6 +172,7 @@
       "y": 71.861,
       "w": 6.188,
       "h": 8.925,
+      "fold": 1,
       "area_um2": 0.0,
       "proposed": true,
       "detail": ""
@@ -183,6 +187,7 @@
       "y": 50.43,
       "w": 7.28,
       "h": 10.5,
+      "fold": 1,
       "area_um2": 90.2,
       "proposed": false,
       "detail": "40/1 nf=4"
@@ -197,6 +202,7 @@
       "y": 50.43,
       "w": 14.56,
       "h": 10.5,
+      "fold": 1,
       "area_um2": 180.4,
       "proposed": false,
       "detail": "80/1 nf=8"
@@ -211,6 +217,7 @@
       "y": 52.93,
       "w": 5.28,
       "h": 5.5,
+      "fold": 1,
       "area_um2": 57.64,
       "proposed": false,
       "detail": "20/0.5 nf=4"
@@ -225,6 +232,7 @@
       "y": 52.93,
       "w": 5.28,
       "h": 5.5,
+      "fold": 1,
       "area_um2": 57.64,
       "proposed": false,
       "detail": "20/0.5 nf=4"
@@ -239,6 +247,7 @@
       "y": 52.93,
       "w": 4.488,
       "h": 4.675,
+      "fold": 1,
       "area_um2": 0.0,
       "proposed": true,
       "detail": ""
@@ -253,6 +262,7 @@
       "y": 52.93,
       "w": 4.488,
       "h": 4.675,
+      "fold": 1,
       "area_um2": 0.0,
       "proposed": true,
       "detail": ""
@@ -267,6 +277,7 @@
       "y": 34.0,
       "w": 3.64,
       "h": 5.5,
+      "fold": 1,
       "area_um2": 43.9,
       "proposed": false,
       "detail": "10/1 nf=2"
@@ -281,6 +292,7 @@
       "y": 34.0,
       "w": 3.64,
       "h": 5.5,
+      "fold": 1,
       "area_um2": 43.9,
       "proposed": false,
       "detail": "10/1 nf=2"
@@ -295,6 +307,7 @@
       "y": 34.0,
       "w": 3.094,
       "h": 4.675,
+      "fold": 1,
       "area_um2": 0.0,
       "proposed": true,
       "detail": ""
@@ -309,6 +322,7 @@
       "y": 34.0,
       "w": 3.094,
       "h": 4.675,
+      "fold": 1,
       "area_um2": 0.0,
       "proposed": true,
       "detail": ""
@@ -323,6 +337,7 @@
       "y": 75.861,
       "w": 1.6,
       "h": 2.5,
+      "fold": 1,
       "area_um2": 3.89,
       "proposed": false,
       "detail": "2/0.5 nf=1"
@@ -337,6 +352,7 @@
       "y": 76.011,
       "w": 1.6,
       "h": 2.2,
+      "fold": 1,
       "area_um2": 2.34,
       "proposed": false,
       "detail": "1/0.5 nf=1"

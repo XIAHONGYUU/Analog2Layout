@@ -134,11 +134,16 @@ The key check is simple: **M13's gate has no signal path**; it is tied to
 ```bash
 python3 -m a2l analyze examples/classa_opamp/opamp.sp
 python3 -m a2l analyze examples/classa_opamp/opamp.sized.sp
+python3 -m a2l validate examples/classa_opamp/classa_opamp.sp --require-known-roles
 ```
 
 - `opamp.sp`: original total-W values.
 - `opamp.sized.sp`: the same topology with unit `w=...` and `m=...` from
   [sizing.md](sizing.md); total W is preserved (M8/M9 changed 109→108).
+- [classa_opamp.sp](classa_opamp.sp): role-annotated canonical netlist for the
+  area-min white-line sample; per-finger W/L and `m` match
+  [white-line-input.json](white-line-input.json) exactly. Validated, not an owner
+  approval; the role/match/group annotations are proposals.
 
 ## Documents
 

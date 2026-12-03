@@ -1,0 +1,254 @@
+{
+  "format": "a2l-a1-acceptance/1",
+  "stage": "A1",
+  "target": "examples/sky130_ldo_01v8",
+  "recommendation": "CONDITIONAL_PASS",
+  "input_status": "pending_owner_acceptance",
+  "counts": {
+    "devices": 41,
+    "banks": 12,
+    "passives": 5,
+    "blackboxes": 2,
+    "groups": 9
+  },
+  "expected": {
+    "devices": 41,
+    "banks": 12,
+    "passives": 5,
+    "blackboxes": 2,
+    "groups": 9
+  },
+  "checks": [
+    {
+      "id": "source.lock",
+      "status": "PASS",
+      "blocking": true,
+      "evidence": "6 required sources locked"
+    },
+    {
+      "id": "source.overlay_hash",
+      "status": "PASS",
+      "blocking": true,
+      "evidence": "contract 7a20f5fd0d72616d… vs overlay 7a20f5fd0d72616d…"
+    },
+    {
+      "id": "input.schema",
+      "status": "PASS",
+      "blocking": true,
+      "evidence": "schema PASS"
+    },
+    {
+      "id": "parse.netlist",
+      "status": "PASS",
+      "blocking": true,
+      "evidence": "41 MOS parsed, 0 errors"
+    },
+    {
+      "id": "parse.warnings",
+      "status": "INFO",
+      "blocking": false,
+      "evidence": "6 annotation warnings: XM54: role tail_current needs a match group; add match= or give the instance a semantic name token"
+    },
+    {
+      "id": "parse.unique_names",
+      "status": "PASS",
+      "blocking": true,
+      "evidence": "device names unique"
+    },
+    {
+      "id": "parse.wl_positive",
+      "status": "PASS",
+      "blocking": true,
+      "evidence": "all W/L > 0"
+    },
+    {
+      "id": "parse.fingers",
+      "status": "PASS",
+      "blocking": true,
+      "evidence": "fingers == nf × m"
+    },
+    {
+      "id": "parse.input_matches_source",
+      "status": "PASS",
+      "blocking": true,
+      "evidence": "contract W/L/nf/m matches overlay"
+    },
+    {
+      "id": "parse.device_set",
+      "status": "PASS",
+      "blocking": true,
+      "evidence": "41 MOS in contract, 41 in overlay"
+    },
+    {
+      "id": "counts.baseline",
+      "status": "PASS",
+      "blocking": true,
+      "evidence": "41 devices / 12 banks / 5 passives / 2 blackboxes / 9 groups match the A1 baseline"
+    },
+    {
+      "id": "coverage.roles",
+      "status": "PASS",
+      "blocking": true,
+      "evidence": "all devices have a known role"
+    },
+    {
+      "id": "coverage.groups",
+      "status": "PASS",
+      "blocking": true,
+      "evidence": "every device/passive/blackbox is in exactly one group"
+    },
+    {
+      "id": "coverage.banks",
+      "status": "PASS",
+      "blocking": true,
+      "evidence": "12 banks, all mapped to bank-specs; aliases: NMOS_5X0.5_BANK → PASS_XM61"
+    },
+    {
+      "id": "coverage.match",
+      "status": "PASS",
+      "blocking": true,
+      "evidence": "matched devices carry a match group"
+    },
+    {
+      "id": "coverage.match_singleton",
+      "status": "WARN",
+      "blocking": false,
+      "evidence": "single-device match groups: NMOS_3X9_BANK, NMOS_5X0.5_BANK, PMOS_1X10_BANK (confirm they are deliberate)"
+    },
+    {
+      "id": "semantics.model_well",
+      "status": "PASS",
+      "blocking": true,
+      "evidence": "nmos→PW / pmos→NW for all devices (type from the model, not the name)"
+    },
+    {
+      "id": "semantics.sd_mode",
+      "status": "PASS",
+      "blocking": true,
+      "evidence": "explicit sd_mode on every device"
+    },
+    {
+      "id": "semantics.dnw_class",
+      "status": "PASS",
+      "blocking": false,
+      "evidence": "DNW class in {DNW1, DNW2, none}"
+    },
+    {
+      "id": "passives.status",
+      "status": "PASS",
+      "blocking": true,
+      "evidence": "every passive has a review status"
+    },
+    {
+      "id": "passives.footprint",
+      "status": "PASS",
+      "blocking": true,
+      "evidence": "every passive has footprint_um or array geometry"
+    },
+    {
+      "id": "blackboxes.status",
+      "status": "PASS",
+      "blocking": true,
+      "evidence": "blackboxes carry footprint_um2 + review_status"
+    },
+    {
+      "id": "blackboxes.placeholder",
+      "status": "WARN",
+      "blocking": false,
+      "evidence": "x1, x2 are user-confirmed placeholders, not LEF/GDS"
+    },
+    {
+      "id": "ledger.unknowns",
+      "status": "WARN",
+      "blocking": false,
+      "evidence": "4 prose unknowns without U-id/owner/blocking; A1.4 asks for structured entries"
+    },
+    {
+      "id": "ledger.assumptions",
+      "status": "PASS",
+      "blocking": false,
+      "evidence": "9 assumptions recorded"
+    },
+    {
+      "id": "ledger.decisions",
+      "status": "WARN",
+      "blocking": false,
+      "evidence": "contract references no D-xxx decision; generator choices are not traceable (docs/15 §A1.4)"
+    },
+    {
+      "id": "rules.provenance",
+      "status": "PASS",
+      "blocking": true,
+      "evidence": "SKY130 open PDK / sky130.lydrc · downloaded 2026-10-26"
+    },
+    {
+      "id": "rules.heuristic_split",
+      "status": "WARN",
+      "blocking": false,
+      "evidence": "no per-rule grade field; ring/pass_ring values mix PDK facts and heuristics (docs/14 §, D-021)"
+    },
+    {
+      "id": "testbench.excluded",
+      "status": "PASS",
+      "blocking": true,
+      "evidence": "no supplies, ideal sources or testbench loads in the layout contract"
+    },
+    {
+      "id": "source.semantic_status",
+      "status": "WARN",
+      "blocking": false,
+      "evidence": "overlay is 'PROPOSAL, NOT APPROVED'; review is 'sampled human review: 44 device + 6 net + 8 port; not global accuracy'"
+    },
+    {
+      "id": "geometry.passive_status",
+      "status": "WARN",
+      "blocking": false,
+      "evidence": "5/5 passive blocks are draft in bank-specs (XC1, XC3, XR4, XR5, XR6); the XR_GROUP freeze lives in passive-banks/XR_GROUP_FROZEN.md, not in bank-specs"
+    },
+    {
+      "id": "geometry.ports_pending",
+      "status": "WARN",
+      "blocking": false,
+      "evidence": "ports pending for 12/12 banks; deferred explicitly, blocking for routing (not A1)"
+    },
+    {
+      "id": "semantics.match_mapping",
+      "status": "WARN",
+      "blocking": false,
+      "evidence": "contract match= carries bank keys: 14 differ from the overlay and 27 are added where the overlay has no match; the functional match groups live only in the overlay (bank map is in bank-specs.json)"
+    }
+  ],
+  "blocking": [],
+  "warnings": [
+    "coverage.match_singleton",
+    "blackboxes.placeholder",
+    "ledger.unknowns",
+    "ledger.decisions",
+    "rules.heuristic_split",
+    "source.semantic_status",
+    "geometry.passive_status",
+    "geometry.ports_pending",
+    "semantics.match_mapping"
+  ],
+  "unknowns": [
+    "exact DNW/well boundary polygons inside DNW1/DNW2",
+    "passive values and exact physical footprints beyond the specified placeholder blocks",
+    "x1/x2 actual LEF/GDS; 5x5 is a user-confirmed placeholder",
+    "VOUT/pass-device physical output placement"
+  ],
+  "assumptions": [
+    "W/L/nf/m come from the NetlistLabel overlay; R/C values are not in the netlist.",
+    "S/D: separate drains; only identical source nets may share a source rail. All bank membership is owner-confirmed; PMOS 1/0.5 edge switches XM86/XM88 keep separate S/D.",
+    "Passive ring gap/width use 0.8/1.0 um; all passives are in DNW1. MOS bank rings use 0.5/0.8; XM61 body rings use 2.0/2.0.",
+    "XC3 is a VREF input filter (role decap); XR6 is source degeneration of XM66 (role bias).",
+    "Resistor segments are folded into 2x2 um square cells; the block is square, not a 0.35 um-wide strip.",
+    "output_outer is a soft preference tied to LDO current/pass-device floorplan, not a hard constraint.",
+    "x1/x2 are level shifters inside DNW1; 5x5 is a cell+ring placeholder.",
+    "DNW2 contains only XM61 and its guard ring; DNW1/DNW2 gap is 8 um outer-to-outer.",
+    "White-line is layout intent, not DRC/LVS/PEX signoff."
+  ],
+  "artifacts": {
+    "packet_sha256": "ca0fcd9f8540b17db49d870ca7707c51af15f35c240c73db37cb2c89262d0183"
+  },
+  "signed_by": {}
+}

@@ -1,6 +1,7 @@
 # A1 — 输入验收固定流程
 
-状态：**draft v0.1；2026-11-09 讨论归档；目标 `examples/sky130_ldo_01v8`**。
+状态：**v0.2；2026-12-03 实现 checker / lock / packet；目标 `examples/sky130_ldo_01v8`**。
+首轮结果：`CONDITIONAL_PASS`，0 blocking / 9 warnings，**owner 尚未签字**。
 
 A1 是 A0 准备阶段之后、任何白线几何生成之前的硬门。它回答：
 
@@ -245,9 +246,12 @@ A1 checker 不能复用 `make_white_line_input.py` 的推导逻辑。至少检�
 examples/sky130_ldo_01v8/input-lock.json
 examples/sky130_ldo_01v8/annotation-acceptance.json
 examples/sky130_ldo_01v8/annotation-acceptance.md
-out/a1-review-packet.html
+examples/sky130_ldo_01v8/a1-review-packet.html
 examples/sky130_ldo_01v8/white-line-input.json   （刷新，但不是几何）
 ```
+
+packet 与验收记录放在同一目录，便于 owner 评审和版本化；早期草稿曾放在
+`out/`，但那里不进入 Git，评审证据会丢。
 
 ## 8. 角色
 
@@ -272,14 +276,49 @@ examples/sky130_ldo_01v8/white-line-input.json   （刷新，但不是几何）
 8. 生成 `annotation-acceptance.json` 和 A1 HTML packet。
 9. Owner review；PASS/CONDITIONAL_PASS 后进入 A2。
 
-## 10. 待实现
+## 10. 实现（2026-12-03）
 
-- `tools/check_a1_input.py`：A1 独立 checker；
-- `input-lock` schema；
-- A1 HTML packet generator；
-- 在 `examples/sky130_ldo_01v8` 上跑第一轮 A1。
+| 组件 | 位置 | 说明 |
+| --- | --- | --- |
+| 核心检查 | `a2l/a1.py` | 纯函数 `evaluate()`；解析 overlay、比对契约、生成报告 |
+| CLI | `tools/check_a1_input.py` | `--check` 复算并比对已提交产物；`--strict` 让 warning 也失败 |
+| lock schema | `schemas/input_lock.schema.json` | 源文件 / hash / 必选标记 |
+| 测试 | `tests/test_a1_input.py` | 真目标 + 14 个负例 + packet 转义 + 工具集成 |
 
-## 11. 待确认
+```bash
+python3 tools/check_a1_input.py            # 重写 lock/acceptance/packet
+python3 tools/check_a1_input.py --check    # 只校验产物是否过期（CI 用）
+python3 tools/check_a1_input.py --strict   # warning 也算失败
+python3 tools/check_a1_input.py --accept --owner <name>   # owner 签字，A1.8
+```
+
+设计约束：
+
+- 检查器不 import `make_white_line_input.py`，避免复用生成器的推导逻辑；
+- 设备类型取自 model（`pfet`/`nfet`），不取自实例名；
+- 预期计数是 A1 基线常量，输入有意变化时必须同时改 `docs/15` 与 `a2l/a1.py`；
+- 检查器只能判 `FAIL`/`rejected`；`accepted_for_geometry` 必须由 owner 用
+  `--accept --owner` 写入，`signed_by` 记录 owner、日期、lock hash 与开放项；
+- 第一轮 9 条 warning 中，4 条是 §6.2 已登记的 non-blocking 状态
+  （overlay PROPOSAL、x1/x2 placeholder、passive draft、ports pending），
+  5 条是账本/规则分级/映射透明度的新发现；均不 blocking。
+
+## 11. 首轮发现
+
+`CONDITIONAL_PASS`，0 blocking、9 warnings。除 §6.2 已登记的状态外，checker 额外
+暴露了四件事：
+
+1. `match=` 在契约里实际存的是 **bank key**：14 个与 overlay 的功能 match group
+   不同，27 个是 overlay 没有而契约新增的；功能 match 目前只存在于 overlay。
+2. `NMOS_5X0.5_BANK` 在 `white-line-input.json` 与 bank-specs 的 `PASS_XM61`
+   是同一组器件的两个键名；checker 按成员集合识别为 alias 并放行，但两个契约
+   应统一命名。
+3. 契约的 `unknowns` 是 4 条散文，没有 U-id/owner/blocking/验证计划；`D-xxx`
+   引用为零。A1.4 要求显式账本，当前只做到“记录”，没做到“可追踪”。
+4. `rules` 只有 source/source_version，没有逐条 grade；ring/pass_ring 等
+   heuristic 与 PDK 事实仍混在同一对象里（D-021）。
+
+## 12. 待确认
 
 - overlay 仍是 PROPOSAL/sampled review 时，A1 是否允许 `accepted_for_geometry`？
   建议：允许，但 `semantic_status` 与 `input_status` 分开记录。
@@ -287,3 +326,6 @@ examples/sky130_ldo_01v8/white-line-input.json   （刷新，但不是几何）
   建议：允许显式 deferred，但标 blocking for routing/assembly。
 - A1 的 blocking 清单是否按 §6.1 执行？
 - A1 packet 字段是否按 §A1.7 固定？
+- 既有 white-line 基线（2026-11-04）早于 A1：是否 grandfather 它，允许
+  `verify_ldo.py --rebuild` 继续用同一生成器复算哈希，只把新增/改版几何拦在
+  A1 之后？建议 grandfather；否则验证清单与 A1 门互相矛盾。

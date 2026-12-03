@@ -49,6 +49,8 @@
 - [x] layout-intent architecture guardrails (`ARCHITECTURE.md`, `a2l/layout/contracts.py`)
 - [x] independent CP-SAT packing experiment on synthetic cases (not in CLI/dependencies)
 - [x] placement artifact for the existing LDO arrangement (draft; independent checker + SVG)
+- [x] A1 input acceptance: source lock + independent checker + one-page packet (`a2l/a1.py`, 2026-12-03)
+- [ ] A1 owner sign-off on the LDO input (`--accept --owner`); current result is `CONDITIONAL_PASS`
 - [ ] canonical bank geometry: unify `bank-specs.json` and `bank-library.json` (placement `P030`)
 - [ ] white-line skill：deterministic checker + 3–5 structure benchmark
 - [ ] 2–3 个模块 card（LDO / SADC / AFE_CH，均为合成/脱敏）

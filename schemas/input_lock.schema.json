@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/Analog2Layout/input_lock.schema.json",
+  "title": "Analog2Layout A1 input lock",
+  "description": "Source identity for stage A1: every file the acceptance decision depends on, with path, role and sha256. Hashes are recomputed by tools/check_a1_input.py --check; this is not a DRC/LVS/PEX record.",
+  "type": "object",
+  "required": [
+    "format",
+    "stage",
+    "target",
+    "owner",
+    "date",
+    "status",
+    "sources"
+  ],
+  "properties": {
+    "format": {
+      "const": "a2l-input-lock/1"
+    },
+    "stage": {
+      "const": "A1"
+    },
+    "target": {
+      "type": "string",
+      "minLength": 1
+    },
+    "owner": {
+      "type": "string",
+      "minLength": 1
+    },
+    "date": {
+      "type": "string",
+      "minLength": 1,
+      "description": "ISO date of the lock; changes do not invalidate the gate."
+    },
+    "status": {
+      "enum": ["locked", "incomplete"]
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "path", "role", "required", "exists"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "role": {
+            "type": "string",
+            "minLength": 1
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "exists": {
+            "type": "boolean"
+          },
+          "sha256": {
+            "type": "string",
+            "minLength": 64,
+            "maxLength": 64
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": true
+}

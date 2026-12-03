@@ -1,0 +1,84 @@
+# A1 input acceptance — examples/sky130_ldo_01v8
+
+- stage: **A1**
+- recommendation: **CONDITIONAL_PASS**
+- input_status: `pending_owner_acceptance` (owner signature required for A1.8)
+- counts: 41 MOS · 12 banks · 5 passives · 2 blackboxes · 9 groups
+
+## Checks
+
+| id | status | blocking | evidence |
+| --- | --- | --- | --- |
+| `source.lock` | PASS | yes | 6 required sources locked |
+| `source.overlay_hash` | PASS | yes | contract 7a20f5fd0d72616d… vs overlay 7a20f5fd0d72616d… |
+| `input.schema` | PASS | yes | schema PASS |
+| `parse.netlist` | PASS | yes | 41 MOS parsed, 0 errors |
+| `parse.warnings` | INFO | no | 6 annotation warnings: XM54: role tail_current needs a match group; add match= or give the instance a semantic name token |
+| `parse.unique_names` | PASS | yes | device names unique |
+| `parse.wl_positive` | PASS | yes | all W/L > 0 |
+| `parse.fingers` | PASS | yes | fingers == nf × m |
+| `parse.input_matches_source` | PASS | yes | contract W/L/nf/m matches overlay |
+| `parse.device_set` | PASS | yes | 41 MOS in contract, 41 in overlay |
+| `counts.baseline` | PASS | yes | 41 devices / 12 banks / 5 passives / 2 blackboxes / 9 groups match the A1 baseline |
+| `coverage.roles` | PASS | yes | all devices have a known role |
+| `coverage.groups` | PASS | yes | every device/passive/blackbox is in exactly one group |
+| `coverage.banks` | PASS | yes | 12 banks, all mapped to bank-specs; aliases: NMOS_5X0.5_BANK → PASS_XM61 |
+| `coverage.match` | PASS | yes | matched devices carry a match group |
+| `coverage.match_singleton` | WARN | no | single-device match groups: NMOS_3X9_BANK, NMOS_5X0.5_BANK, PMOS_1X10_BANK (confirm they are deliberate) |
+| `semantics.model_well` | PASS | yes | nmos→PW / pmos→NW for all devices (type from the model, not the name) |
+| `semantics.sd_mode` | PASS | yes | explicit sd_mode on every device |
+| `semantics.dnw_class` | PASS | no | DNW class in {DNW1, DNW2, none} |
+| `passives.status` | PASS | yes | every passive has a review status |
+| `passives.footprint` | PASS | yes | every passive has footprint_um or array geometry |
+| `blackboxes.status` | PASS | yes | blackboxes carry footprint_um2 + review_status |
+| `blackboxes.placeholder` | WARN | no | x1, x2 are user-confirmed placeholders, not LEF/GDS |
+| `ledger.unknowns` | WARN | no | 4 prose unknowns without U-id/owner/blocking; A1.4 asks for structured entries |
+| `ledger.assumptions` | PASS | no | 9 assumptions recorded |
+| `ledger.decisions` | WARN | no | contract references no D-xxx decision; generator choices are not traceable (docs/15 §A1.4) |
+| `rules.provenance` | PASS | yes | SKY130 open PDK / sky130.lydrc · downloaded 2026-10-26 |
+| `rules.heuristic_split` | WARN | no | no per-rule grade field; ring/pass_ring values mix PDK facts and heuristics (docs/14 §, D-021) |
+| `testbench.excluded` | PASS | yes | no supplies, ideal sources or testbench loads in the layout contract |
+| `source.semantic_status` | WARN | no | overlay is 'PROPOSAL, NOT APPROVED'; review is 'sampled human review: 44 device + 6 net + 8 port; not global accuracy' |
+| `geometry.passive_status` | WARN | no | 5/5 passive blocks are draft in bank-specs (XC1, XC3, XR4, XR5, XR6); the XR_GROUP freeze lives in passive-banks/XR_GROUP_FROZEN.md, not in bank-specs |
+| `geometry.ports_pending` | WARN | no | ports pending for 12/12 banks; deferred explicitly, blocking for routing (not A1) |
+| `semantics.match_mapping` | WARN | no | contract match= carries bank keys: 14 differ from the overlay and 27 are added where the overlay has no match; the functional match groups live only in the overlay (bank map is in bank-specs.json) |
+
+## Blocking
+
+- none
+
+## Warnings (non-blocking)
+
+- `coverage.match_singleton`: single-device match groups: NMOS_3X9_BANK, NMOS_5X0.5_BANK, PMOS_1X10_BANK (confirm they are deliberate)
+- `blackboxes.placeholder`: x1, x2 are user-confirmed placeholders, not LEF/GDS
+- `ledger.unknowns`: 4 prose unknowns without U-id/owner/blocking; A1.4 asks for structured entries
+- `ledger.decisions`: contract references no D-xxx decision; generator choices are not traceable (docs/15 §A1.4)
+- `rules.heuristic_split`: no per-rule grade field; ring/pass_ring values mix PDK facts and heuristics (docs/14 §, D-021)
+- `source.semantic_status`: overlay is 'PROPOSAL, NOT APPROVED'; review is 'sampled human review: 44 device + 6 net + 8 port; not global accuracy'
+- `geometry.passive_status`: 5/5 passive blocks are draft in bank-specs (XC1, XC3, XR4, XR5, XR6); the XR_GROUP freeze lives in passive-banks/XR_GROUP_FROZEN.md, not in bank-specs
+- `geometry.ports_pending`: ports pending for 12/12 banks; deferred explicitly, blocking for routing (not A1)
+- `semantics.match_mapping`: contract match= carries bank keys: 14 differ from the overlay and 27 are added where the overlay has no match; the functional match groups live only in the overlay (bank map is in bank-specs.json)
+
+## Unknowns
+
+- exact DNW/well boundary polygons inside DNW1/DNW2
+- passive values and exact physical footprints beyond the specified placeholder blocks
+- x1/x2 actual LEF/GDS; 5x5 is a user-confirmed placeholder
+- VOUT/pass-device physical output placement
+
+## Assumptions
+
+- W/L/nf/m come from the NetlistLabel overlay; R/C values are not in the netlist.
+- S/D: separate drains; only identical source nets may share a source rail. All bank membership is owner-confirmed; PMOS 1/0.5 edge switches XM86/XM88 keep separate S/D.
+- Passive ring gap/width use 0.8/1.0 um; all passives are in DNW1. MOS bank rings use 0.5/0.8; XM61 body rings use 2.0/2.0.
+- XC3 is a VREF input filter (role decap); XR6 is source degeneration of XM66 (role bias).
+- Resistor segments are folded into 2x2 um square cells; the block is square, not a 0.35 um-wide strip.
+- output_outer is a soft preference tied to LDO current/pass-device floorplan, not a hard constraint.
+- x1/x2 are level shifters inside DNW1; 5x5 is a cell+ring placeholder.
+- DNW2 contains only XM61 and its guard ring; DNW1/DNW2 gap is 8 um outer-to-outer.
+- White-line is layout intent, not DRC/LVS/PEX signoff.
+
+## Not claimed
+
+- not DRC/LVS/PEX; A1 checks input completeness, not manufacturing legality;
+- checker cannot approve the gate: only the owner sets `accepted_for_geometry`.

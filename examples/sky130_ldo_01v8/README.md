@@ -15,6 +15,9 @@ unit test.
 | [`make_white_line_input.py`](make_white_line_input.py) | deterministic overlay → JSON importer | reproducible |
 | [`white-line.svg`](white-line.svg) / [`white-line.png`](white-line.png) | device-level LDO white-line baseline | built; **not DRC/LVS** |
 | [`white-line-manifest.json`](white-line-manifest.json) | actual device clusters, blocks, DNW, bbox/area | machine-readable |
+| [`input-lock.json`](input-lock.json) | A1 source identity: path / sha256 / required flag | locked; recomputed by `--check` |
+| [`annotation-acceptance.json`](annotation-acceptance.json) | A1 independent checks | `CONDITIONAL_PASS`; 0 blocking / 9 warnings |
+| [`a1-review-packet.html`](a1-review-packet.html) | one-page owner review packet | **needs owner signature** |
 | [`placement/`](placement/README.md) | 21-box arrangement: `placement.json` + SVG + independent check | **draft candidate**; not assembly |
 | [`matching-review.md`](matching-review.md) | owner-confirmation packet for match groups | **needs review** |
 | [`../../pdk/sky130/facts.json`](../../pdk/sky130/facts.json) | SKY130 minimum rules + provenance; no 1.0 µm ring fact | reference |
@@ -134,6 +137,20 @@ python3 -m a2l analyze examples/sky130_ldo_01v8/ldo.annotated.sp
 python3 -m a2l validate examples/sky130_ldo_01v8/ldo.annotated.sp --require-known-roles
 python3 -m a2l build examples/sky130_ldo_01v8/ldo.annotated.sp --out out/sky130_ldo --area-budget-mm2 0.03 --fail-on-gate
 ```
+
+## A1 input gate
+
+A1 must pass before the white-line geometry is regenerated
+([docs/15](../../docs/15-a1-input-acceptance.md)):
+
+```bash
+python3 tools/check_a1_input.py            # rewrite lock / acceptance / packet
+python3 tools/check_a1_input.py --check    # fail if any of them is stale
+python3 tools/check_a1_input.py --accept --owner <name>
+```
+
+Current result: `CONDITIONAL_PASS` — 0 blocking, 9 non-blocking warnings, owner
+signature pending. Open the [one-page packet](a1-review-packet.html) first.
 
 ## Known gaps
 

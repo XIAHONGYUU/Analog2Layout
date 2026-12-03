@@ -1,0 +1,83 @@
+{
+  "format": "a2l-input-lock/1",
+  "stage": "A1",
+  "target": "examples/sky130_ldo_01v8",
+  "owner": "unassigned",
+  "date": "2026-12-03",
+  "status": "locked",
+  "sources": [
+    {
+      "id": "netlist",
+      "path": "examples/sky130_ldo_01v8/ldo.sp",
+      "role": "raw SKY130 netlist",
+      "required": true,
+      "exists": true,
+      "sha256": "3f4d7cc21b6d6d7fa7acd051449576461c395e1e9ab42e53c3aa8c575a7949f0"
+    },
+    {
+      "id": "overlay",
+      "path": "examples/sky130_ldo_01v8/netlistlabel-overlay/ldo.annotated.sp",
+      "role": "semantic overlay",
+      "required": true,
+      "exists": true,
+      "sha256": "7a20f5fd0d72616d5da3a2622ca385fd22c948e22bec6bb7770a6b72ca5a7a9a"
+    },
+    {
+      "id": "white_line_input",
+      "path": "examples/sky130_ldo_01v8/white-line-input.json",
+      "role": "geometry/constraint contract",
+      "required": true,
+      "exists": true,
+      "sha256": "9f38b770c0c7fa035613bd6970ee258a5e1a2c39d2c15b1a0de61cb73afb414c"
+    },
+    {
+      "id": "bank_specs",
+      "path": "examples/sky130_ldo_01v8/bank-specs.json",
+      "role": "bank map contract",
+      "required": true,
+      "exists": true,
+      "sha256": "a03bddaa68b6fd9a32cc8cf3246da8ec587dbb726f103d6f8651ef0de386cc89"
+    },
+    {
+      "id": "bank_library",
+      "path": "examples/sky130_ldo_01v8/banks/bank-library.json",
+      "role": "bank drawing geometry",
+      "required": false,
+      "exists": true,
+      "sha256": "f5cff8f81e099ed8ca4c109d14edf36ab63210e6224a8047c548d530d2cf7459"
+    },
+    {
+      "id": "matching_review",
+      "path": "examples/sky130_ldo_01v8/matching-review.md",
+      "role": "owner match review packet",
+      "required": false,
+      "exists": true,
+      "sha256": "568e629c29c4e99249d8f0a0427939b5a7d7f85685fe9239fb21f4861321a0e4"
+    },
+    {
+      "id": "decision_ledger",
+      "path": "DECISIONS.md",
+      "role": "durable decisions",
+      "required": false,
+      "exists": true,
+      "sha256": "460287929c79970c95c42353ae6fa16ee0d4838d88e88734c55c3f1a917737da"
+    },
+    {
+      "id": "pdk_facts",
+      "path": "pdk/sky130/facts.json",
+      "role": "SKY130 facts + provenance",
+      "required": true,
+      "exists": true,
+      "sha256": "27be9765885a9459401a202bcced852faabb8736885bae60d91a908aea1b94a0"
+    },
+    {
+      "id": "input_schema",
+      "path": "schemas/white_line_input.schema.json",
+      "role": "input contract schema",
+      "required": true,
+      "exists": true,
+      "sha256": "0d6685b06053f9a2aedb43a565927ad1e1257cf75d1ae4a2aa8f08d6f27cb65d"
+    }
+  ],
+  "notes": "A1 source lock; hashes are recomputed by tools/check_a1_input.py --check."
+}

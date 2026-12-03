@@ -12,15 +12,20 @@
 A0–A5 暂定；review packet 用 HTML；检查文档可进入公开仓库。
 2026-11-21 方向确认：把现有电路结构的最佳排布做成一等数据产物（placement），
 用独立检查器复核；不新增运行依赖、不进 CLI、不修改 bank/rule 数值。
+2026-12-03 授权并完成：推送 placement 提交；清理任务账本；实现 A1.1–A1.7
+（input lock / 独立 checker / 一页 packet）并纳入验证门。
 
 ## 当前入口
 
+- [A1 输入验收流程](docs/15-a1-input-acceptance.md) ·
+  [一页 review packet](examples/sky130_ldo_01v8/a1-review-packet.html)
+- [A1 验收记录](examples/sky130_ldo_01v8/annotation-acceptance.md) ·
+  [input lock](examples/sky130_ldo_01v8/input-lock.json)
 - [排布产物（placement artifact）](docs/16-placement-artifact.md)
 - [LDO placement 产物](examples/sky130_ldo_01v8/placement/README.md)
 - [F-002 跨行间距 0 µm](layout-guideline/07-problems/F-002-placement-row-gap.md)
 - [AI + 约束求解讨论与实验总结](docs/13-constraint-packing.md)
 - [SKY130 白线检查规则（draft v0.1）](docs/14-sky130-rule-check.md)
-- [A1 输入验收固定流程](docs/15-a1-input-acceptance.md)
 - [F-001 AA/poly 非预期重叠](layout-guideline/07-problems/F-001-aa-poly-overlap.md)
 - [A0–A5 验收流程](WORKFLOW.md)
 - [Decision card](layout-guideline/05-templates/decision-card.md) ·
@@ -44,9 +49,18 @@ A0–A5 暂定；review packet 用 HTML；检查文档可进入公开仓库。
     11 条 `bank-specs` 与 `bank-library` 的 canonical 几何冲突；
   - 21/21 box 仍为 `draft`，`assembly.ready=false`，G4/G5 继续阻塞；
   - 未改 white-line 坐标、未改 bank/rule 数值、未新增依赖或 CLI。
-- 本轮发布检查：106 个 unittest 通过；`tools/verify_ldo.py --rebuild` PASS（含
-  placement 的确定性重建与哈希）；AGENTS.md 的七条 CLI 命令此前校验仍有效。
-- 仅完成独立合成实验：8 矩形、关系约束、阶梯形三个案例（OR-Tools 仍未接入）。
+- 2026-12-03 推送 `5a5edf9`（placement 一等化）到 origin/main。
+- 2026-12-03 实现 A1 v0.2：`a2l/a1.py` + `tools/check_a1_input.py` +
+  `schemas/input_lock.schema.json` + `tests/test_a1_input.py`（28 tests）。
+  - LDO 首轮：**CONDITIONAL_PASS**，33 checks，0 blocking / 9 warning；
+    `input_status=pending_owner_acceptance`，owner 尚未签字；
+  - 9 条 warning：4 条是 docs/15 §6.2 已登记的 non-blocking 状态，5 条是
+    账本结构/规则分级/映射透明度的新发现（见"待解决"）；均不 blocking；
+  - `--check` 已纳入 AGENTS.md 验证清单；`--strict` 当前按设计失败。
+- 2026-12-03 对账：`examples/classa_opamp/classa_opamp.sp` 纳入 Git 并在该目录
+  README 引用；4 张过期/重复版本 PNG 移到 `out/legacy-white-line-previews/`（未删除）。
+- 本轮发布检查：134 个 unittest 通过；`verify_ldo.py --rebuild` PASS；
+  `build_placement.py --check` PASS；`check_a1_input.py --check` PASS。
 
 ## 仍生效的项目事实与边界
 
@@ -64,28 +78,35 @@ A0–A5 暂定；review packet 用 HTML；检查文档可进入公开仓库。
 - 先批准 golden primitive，再批准单个 bank，之后批量生成。
 - `a2l/layout/contracts.py` 与 placement 已存在，但旧 LDO 生成脚本尚未迁移到契约；
   不可宣称已全面遵守单 writer/冻结门。
+- A1 是输入门：检查器只出证据，`accepted_for_geometry` 必须由 owner 执行
+  `--accept --owner` 写入；已提交的 lock/acceptance/packet 用 `--check` 防过期。
 - 不发明 PDK 值；heuristic 与工艺事实分开；不改变原始证据或批准状态。
-- 保留既有用户文件。本轮开始已有四张 white-line-v20261104-*.png 未跟踪，
-  不纳入本次讨论/实验提交。
+- 保留既有用户文件。
 
 ## 下一步
 
-1. 确定 canonical bank 几何：在 `bank-specs.json` 与 `bank-library.json` 之间选定唯一来源，
-   重跑 placement 并消除 11 条 `P030`。
-2. 由 owner 决定 `group_gap_um` 的语义（仅同行，还是所有相邻对象）；据此更新
-   `white-line-input.json` 的 constraints 与 placement rules，处理 F-002 的 18 条 `P010`。
-3. 冻结一个 MOS bank（G1/G2）后，用 placement 的 `state` 体现冻结，验证
+1. owner 审阅 A1 packet 并签字，或先处理 3 条账本发现：
+   `match=` 存的是 bank key（功能 match 只在 overlay）、`NMOS_5X0.5_BANK`/`PASS_XM61`
+   两个键名、`unknowns` 无可追踪的 U-id/owner/blocking。
+2. 确定 canonical primitive 常量（`bank-specs` 与 `bank-library` 的 SD/SP/EXT/dummy
+   口径），重生成 bank-library 使 11 条 `P030` 归零。
+3. 由 owner 决定 `group_gap_um` 语义（仅同行，还是所有相邻对象）；据此更新
+   `white-line-input.json` constraints 与 placement rules，处理 F-002 的 18 条 `P010`。
+4. 冻结一个 MOS bank（G1/G2）后，用 placement 的 `state` 体现冻结，验证
    `assembly.ready` 的翻转路径；再按 G3 批量。
-4. 完成 A1 固定件：`tools/check_a1_input.py`、`input-lock` schema、A1 HTML packet generator。
-5. OR-Tools/placement 求解仍后置；先完成 A1/A2 与 canonical geometry。
+5. OR-Tools/placement 求解仍后置；先完成 A1 签字与 canonical geometry。
 
 ## 待解决
 
+- A1 的追溯适用：docs/15 规定几何生成器在 A1 通过前不得运行，但既有 white-line
+  基线早于 A1，且 `verify_ldo --rebuild` 会用同一生成器复算哈希。需要 owner 明确
+  "既有基线 grandfather、只拦新增/改版几何"，或暂停重建。当前验证清单按前者执行。
+- A1 新发现：契约 `match=` 与功能 match group 混用；两套 bank 键名；unknowns 账本
+  仍是散文。
 - canonical 几何冲突：11 个 bank 在两个来源中尺寸不同，装配前必须统一。
 - 跨行间距 0 µm 是否符合工艺/设计意图；共享 ring 与相接边界的规则未定。
 - `docs/14` §9 的剩余规则问题：difftap.2、MIM cap、metal/density、NE、owner/reviewer。
 - F-001 的具体现象/根因/验证证据，由项目运行中补充。
-- A1 checker / input-lock / HTML packet 尚未实现；A1 输入验收尚未开始。
 - placement 尚未覆盖端口、S/D 连接、metal、routing、旋转与共享 ring。
 - OR-Tools 接入的 canonical geometry、gap 表、目标函数与 optional 依赖策略待评估。
 - 阶梯凹口可否容纳其他对象、各类间距及可接触边界，需要明确规则。
@@ -96,6 +117,7 @@ A0–A5 暂定；review packet 用 HTML；检查文档可进入公开仓库。
 ## 复现
 
 ```bash
+python3 tools/check_a1_input.py --check
 python3 tools/build_placement.py --check
 python3 tools/verify_ldo.py --rebuild
 ```

@@ -60,6 +60,7 @@ python3 -m a2l validate examples/sky130_ldo_01v8/ldo.annotated.sp --require-know
 python3 -m a2l build examples/sky130_ldo_01v8/ldo.annotated.sp --out out/sky130_ldo --area-budget-mm2 0.03 --fail-on-gate
 python3 tools/verify_ldo.py --rebuild
 python3 tools/build_placement.py --check
+python3 tools/check_a1_input.py --check
 ```
 
 If you change the SVG renderer, also rasterize and inspect the preview:

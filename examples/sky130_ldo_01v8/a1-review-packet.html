@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A1 输入验收 — examples/sky130_ldo_01v8</title>
+<style>
+  :root { --paper:#fff; --muted:#64748b; --line:#e2e8f0; --ink:#0f172a; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#f8fafc; color:var(--ink);
+    font:15px/1.55 system-ui,-apple-system,"Segoe UI","Noto Sans SC",sans-serif; }
+  main { max-width:1100px; margin:0 auto; padding:32px 24px 56px; }
+  h1 { font-size:26px; margin:0 0 6px; letter-spacing:-.01em; }
+  h2 { font-size:17px; margin:30px 0 10px; }
+  .sub { color:var(--muted); margin:0; }
+  .banner { border-radius:12px; padding:14px 18px; margin:18px 0 8px; border:1px solid var(--line); background:var(--paper); }
+  .banner.ok { background:#ecfdf5; border-color:#a7f3d0; }
+  .banner.warn { background:#fffbeb; border-color:#fde68a; }
+  .banner.bad { background:#fef2f2; border-color:#fecaca; }
+  .banner b { font-size:18px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; }
+  .card { background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:12px 14px; }
+  .card .k { color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.06em; }
+  .card .v { font-size:19px; font-weight:650; margin-top:2px; }
+  .panel { background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:6px 14px; overflow:auto; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th,td { text-align:left; padding:7px 9px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.04em; }
+  td.num { text-align:right; font-variant-numeric:tabular-nums; }
+  code { font:12px ui-monospace,Menlo,monospace; background:#f1f5f9; padding:1px 5px; border-radius:4px; }
+  .pill { display:inline-block; font:11px/1.6 ui-monospace,monospace; padding:0 7px; border-radius:999px; border:1px solid var(--line); }
+  .pill.ok { background:#ecfdf5; border-color:#a7f3d0; color:#065f46; }
+  .pill.warn { background:#fffbeb; border-color:#fde68a; color:#92400e; }
+  .pill.bad { background:#fef2f2; border-color:#fecaca; color:#991b1b; }
+  .pill.muted { background:#f8fafc; color:#475569; }
+  .cols { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .sign { margin-top:18px; border:1px dashed #cbd5e1; border-radius:12px; padding:14px 18px; }
+  .sign span { display:inline-block; min-width:220px; border-bottom:1px solid #94a3b8; margin:0 8px; }
+  ul { margin:6px 0 6px 20px; padding:0; }
+  li { margin:3px 0; }
+  footer { margin-top:36px; color:var(--muted); font-size:12px; border-top:1px solid var(--line); padding-top:10px; }
+  @media (max-width:800px) { .cols { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<main>
+<h1>A1 输入验收 — examples/sky130_ldo_01v8</h1>
+<p class="sub">阶段门 A1 · 目标 examples/sky130_ldo_01v8 · owner unassigned · date 2026-12-03 · 检查器版本 a2l-a1-acceptance/1</p>
+
+<div class="banner warn">
+  <b>推荐结论：CONDITIONAL_PASS</b> · input_status <code>pending_owner_acceptance</code><br>
+  <span class="sub">待 owner 决定：accept / conditional accept / reject。检查器只给证据，不签阶段门。</span>
+</div>
+
+<div class="grid">
+  <div class="card"><div class="k">MOS</div><div class="v">41 / 41</div></div>
+  <div class="card"><div class="k">Banks</div><div class="v">12 / 12</div></div>
+  <div class="card"><div class="k">Passives</div><div class="v">5 / 5</div></div>
+  <div class="card"><div class="k">Blackboxes</div><div class="v">2 / 2</div></div>
+  <div class="card"><div class="k">Groups</div><div class="v">9 / 9</div></div>
+</div>
+
+<h2>覆盖计数</h2>
+<div class="panel"><table>
+  <thead><tr><th>Item</th><th class="num">当前</th><th class="num">A1 基线</th></tr></thead>
+  <tbody><tr><td>devices</td><td class='num'>41</td><td class='num'>41</td></tr>
+<tr><td>banks</td><td class='num'>12</td><td class='num'>12</td></tr>
+<tr><td>passives</td><td class='num'>5</td><td class='num'>5</td></tr>
+<tr><td>blackboxes</td><td class='num'>2</td><td class='num'>2</td></tr>
+<tr><td>groups</td><td class='num'>9</td><td class='num'>9</td></tr></tbody>
+</table></div>
+
+<h2>Source identity</h2>
+<div class="panel"><table>
+  <thead><tr><th>ID</th><th>Path</th><th>sha256</th><th>Gate</th></tr></thead>
+  <tbody><tr><td><code>netlist</code></td><td>examples/sky130_ldo_01v8/ldo.sp</td><td><code>3f4d7cc21b6d6d7f…</code></td><td>required</td></tr>
+<tr><td><code>overlay</code></td><td>examples/sky130_ldo_01v8/netlistlabel-overlay/ldo.annotated.sp</td><td><code>7a20f5fd0d72616d…</code></td><td>required</td></tr>
+<tr><td><code>white_line_input</code></td><td>examples/sky130_ldo_01v8/white-line-input.json</td><td><code>9f38b770c0c7fa03…</code></td><td>required</td></tr>
+<tr><td><code>bank_specs</code></td><td>examples/sky130_ldo_01v8/bank-specs.json</td><td><code>a03bddaa68b6fd9a…</code></td><td>required</td></tr>
+<tr><td><code>bank_library</code></td><td>examples/sky130_ldo_01v8/banks/bank-library.json</td><td><code>f5cff8f81e099ed8…</code></td><td>optional</td></tr>
+<tr><td><code>matching_review</code></td><td>examples/sky130_ldo_01v8/matching-review.md</td><td><code>568e629c29c4e992…</code></td><td>optional</td></tr>
+<tr><td><code>decision_ledger</code></td><td>DECISIONS.md</td><td><code>460287929c79970c…</code></td><td>optional</td></tr>
+<tr><td><code>pdk_facts</code></td><td>pdk/sky130/facts.json</td><td><code>27be9765885a9459…</code></td><td>required</td></tr>
+<tr><td><code>input_schema</code></td><td>schemas/white_line_input.schema.json</td><td><code>0d6685b06053f9a2…</code></td><td>required</td></tr></tbody>
+</table></div>
+
+<div class="cols">
+  <section>
+    <h2>Blocking</h2>
+    <div class="panel"><ul><li>none</li></ul></div>
+  </section>
+  <section>
+    <h2>Non-blocking / warnings</h2>
+    <div class="panel"><ul><li><code>coverage.match_singleton</code> — single-device match groups: NMOS_3X9_BANK, NMOS_5X0.5_BANK, PMOS_1X10_BANK (confirm they are deliberate)</li><li><code>blackboxes.placeholder</code> — x1, x2 are user-confirmed placeholders, not LEF/GDS</li><li><code>ledger.unknowns</code> — 4 prose unknowns without U-id/owner/blocking; A1.4 asks for structured entries</li><li><code>ledger.decisions</code> — contract references no D-xxx decision; generator choices are not traceable (docs/15 §A1.4)</li><li><code>rules.heuristic_split</code> — no per-rule grade field; ring/pass_ring values mix PDK facts and heuristics (docs/14 §, D-021)</li><li><code>source.semantic_status</code> — overlay is 'PROPOSAL, NOT APPROVED'; review is 'sampled human review: 44 device + 6 net + 8 port; not global accuracy'</li><li><code>geometry.passive_status</code> — 5/5 passive blocks are draft in bank-specs (XC1, XC3, XR4, XR5, XR6); the XR_GROUP freeze lives in passive-banks/XR_GROUP_FROZEN.md, not in bank-specs</li><li><code>geometry.ports_pending</code> — ports pending for 12/12 banks; deferred explicitly, blocking for routing (not A1)</li><li><code>semantics.match_mapping</code> — contract match= carries bank keys: 14 differ from the overlay and 27 are added where the overlay has no match; the functional match groups live only in the overlay (bank map is in bank-specs.json)</li></ul></div>
+  </section>
+</div>
+
+<div class="cols">
+  <section>
+    <h2>Unknowns</h2>
+    <div class="panel"><ul><li>exact DNW/well boundary polygons inside DNW1/DNW2</li><li>passive values and exact physical footprints beyond the specified placeholder blocks</li><li>x1/x2 actual LEF/GDS; 5x5 is a user-confirmed placeholder</li><li>VOUT/pass-device physical output placement</li></ul></div>
+  </section>
+  <section>
+    <h2>Assumptions</h2>
+    <div class="panel"><ul><li>W/L/nf/m come from the NetlistLabel overlay; R/C values are not in the netlist.</li><li>S/D: separate drains; only identical source nets may share a source rail. All bank membership is owner-confirmed; PMOS 1/0.5 edge switches XM86/XM88 keep separate S/D.</li><li>Passive ring gap/width use 0.8/1.0 um; all passives are in DNW1. MOS bank rings use 0.5/0.8; XM61 body rings use 2.0/2.0.</li><li>XC3 is a VREF input filter (role decap); XR6 is source degeneration of XM66 (role bias).</li><li>Resistor segments are folded into 2x2 um square cells; the block is square, not a 0.35 um-wide strip.</li><li>output_outer is a soft preference tied to LDO current/pass-device floorplan, not a hard constraint.</li><li>x1/x2 are level shifters inside DNW1; 5x5 is a cell+ring placeholder.</li><li>DNW2 contains only XM61 and its guard ring; DNW1/DNW2 gap is 8 um outer-to-outer.</li><li>White-line is layout intent, not DRC/LVS/PEX signoff.</li></ul></div>
+  </section>
+</div>
+
+<h2>Decision cards</h2>
+<div class="panel"><p>
+  引用：D-021
+  完整决策见 <a href="../../DECISIONS.md">DECISIONS.md</a>；阶段门见 <a href="../../docs/15-a1-input-acceptance.md">docs/15</a>。
+</p></div>
+
+<h2>Checks</h2>
+<div class="panel"><table>
+  <thead><tr><th>ID</th><th>Status</th><th>Blocking</th><th>Evidence</th></tr></thead>
+  <tbody><tr><td><code>source.lock</code></td><td><span class="pill ok">PASS</span></td><td>yes</td><td>6 required sources locked</td></tr>
+<tr><td><code>source.overlay_hash</code></td><td><span class="pill ok">PASS</span></td><td>yes</td><td>contract 7a20f5fd0d72616d… vs overlay 7a20f5fd0d72616d…</td></tr>
+<tr><td><code>input.schema</code></td><td><span class="pill ok">PASS</span></td><td>yes</td><td>schema PASS</td></tr>
+<tr><td><code>parse.netlist</code></td><td><span class="pill ok">PASS</span></td><td>yes</td><td>41 MOS parsed, 0 errors</td></tr>
+<tr><td><code>parse.warnings</code></td><td><span class="pill muted">INFO</span></td><td>no</td><td>6 annotation warnings: XM54: role tail_current needs a match group; add match= or give the instance a semantic name token</td></tr>
+<tr><td><code>parse.unique_names</code></td><td><span class="pill ok">PASS</span></td><td>yes</td><td>device names unique</td></tr>
+<tr><td><code>parse.wl_positive</code></td><td><span class="pill ok">PASS</span></td><td>yes</td><td>all W/L &gt; 0</td></tr>
+<tr><td><code>parse.fingers</code></td><td><span class="pill ok">PASS</span></td><td>yes</td><td>fingers == nf × m</td></tr>
+<tr><td><code>parse.input_matches_source</code></td><td><span class="pill ok">PASS</span></td><td>yes</td><td>contract W/L/nf/m matches overlay</td></tr>
+<tr><td><code>parse.device_set</code></td><td><span class="pill ok">PASS</span></td><td>yes</td><td>41 MOS in contract, 41 in overlay</td></tr>
+<tr><td><code>counts.baseline</code></td><td><span class="pill ok">PASS</span></td><td>yes</td><td>41 devices / 12 banks / 5 passives / 2 blackboxes / 9 groups match the A1 baseline</td></tr>
+<tr><td><code>coverage.roles</code></td><td><span class="pill ok">PASS</span></td><td>yes</td><td>all devices have a known role</td></tr>
+<tr><td><code>coverage.groups</code></td><td><span class="pill ok">PASS</span></td><td>yes</td><td>every device/passive/blackbox is in exactly one group</td></tr>
+<tr><td><code>coverage.banks</code></td><td><span class="pill ok">PASS</span></td><td>yes</td><td>12 banks, all mapped to bank-specs; aliases: NMOS_5X0.5_BANK → PASS_XM61</td></tr>
+<tr><td><code>coverage.match</code></td><td><span class="pill ok">PASS</span></td><td>yes</td><td>matched devices carry a match group</td></tr>
+<tr><td><code>coverage.match_singleton</code></td><td><span class="pill warn">WARN</span></td><td>no</td><td>single-device match groups: NMOS_3X9_BANK, NMOS_5X0.5_BANK, PMOS_1X10_BANK (confirm they are deliberate)</td></tr>
+<tr><td><code>semantics.model_well</code></td><td><span class="pill ok">PASS</span></td><td>yes</td><td>nmos→PW / pmos→NW for all devices (type from the model, not the name)</td></tr>
+<tr><td><code>semantics.sd_mode</code></td><td><span class="pill ok">PASS</span></td><td>yes</td><td>explicit sd_mode on every device</td></tr>
+<tr><td><code>semantics.dnw_class</code></td><td><span class="pill ok">PASS</span></td><td>no</td><td>DNW class in {DNW1, DNW2, none}</td></tr>
+<tr><td><code>passives.status</code></td><td><span class="pill ok">PASS</span></td><td>yes</td><td>every passive has a review status</td></tr>
+<tr><td><code>passives.footprint</code></td><td><span class="pill ok">PASS</span></td><td>yes</td><td>every passive has footprint_um or array geometry</td></tr>
+<tr><td><code>blackboxes.status</code></td><td><span class="pill ok">PASS</span></td><td>yes</td><td>blackboxes carry footprint_um2 + review_status</td></tr>
+<tr><td><code>blackboxes.placeholder</code></td><td><span class="pill warn">WARN</span></td><td>no</td><td>x1, x2 are user-confirmed placeholders, not LEF/GDS</td></tr>
+<tr><td><code>ledger.unknowns</code></td><td><span class="pill warn">WARN</span></td><td>no</td><td>4 prose unknowns without U-id/owner/blocking; A1.4 asks for structured entries</td></tr>
+<tr><td><code>ledger.assumptions</code></td><td><span class="pill ok">PASS</span></td><td>no</td><td>9 assumptions recorded</td></tr>
+<tr><td><code>ledger.decisions</code></td><td><span class="pill warn">WARN</span></td><td>no</td><td>contract references no D-xxx decision; generator choices are not traceable (docs/15 §A1.4)</td></tr>
+<tr><td><code>rules.provenance</code></td><td><span class="pill ok">PASS</span></td><td>yes</td><td>SKY130 open PDK / sky130.lydrc · downloaded 2026-10-26</td></tr>
+<tr><td><code>rules.heuristic_split</code></td><td><span class="pill warn">WARN</span></td><td>no</td><td>no per-rule grade field; ring/pass_ring values mix PDK facts and heuristics (docs/14 §, D-021)</td></tr>
+<tr><td><code>testbench.excluded</code></td><td><span class="pill ok">PASS</span></td><td>yes</td><td>no supplies, ideal sources or testbench loads in the layout contract</td></tr>
+<tr><td><code>source.semantic_status</code></td><td><span class="pill warn">WARN</span></td><td>no</td><td>overlay is 'PROPOSAL, NOT APPROVED'; review is 'sampled human review: 44 device + 6 net + 8 port; not global accuracy'</td></tr>
+<tr><td><code>geometry.passive_status</code></td><td><span class="pill warn">WARN</span></td><td>no</td><td>5/5 passive blocks are draft in bank-specs (XC1, XC3, XR4, XR5, XR6); the XR_GROUP freeze lives in passive-banks/XR_GROUP_FROZEN.md, not in bank-specs</td></tr>
+<tr><td><code>geometry.ports_pending</code></td><td><span class="pill warn">WARN</span></td><td>no</td><td>ports pending for 12/12 banks; deferred explicitly, blocking for routing (not A1)</td></tr>
+<tr><td><code>semantics.match_mapping</code></td><td><span class="pill warn">WARN</span></td><td>no</td><td>contract match= carries bank keys: 14 differ from the overlay and 27 are added where the overlay has no match; the functional match groups live only in the overlay (bank map is in bank-specs.json)</td></tr></tbody>
+</table></div>
+
+<div class="sign">
+  <b>Owner 签字</b>：<br>
+  accept <span></span> conditional accept <span></span> reject <span></span><br>
+  owner <span></span> date <span></span>
+</div>
+
+<footer>
+由 <code>tools/check_a1_input.py</code> 生成（a2l-a1-acceptance/1）。A1 只检查输入完整性，不生成几何，不是 DRC/LVS/PEX。
+</footer>
+</main>
+</body>
+</html>
