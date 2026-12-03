@@ -17,7 +17,8 @@
     "annotation": "examples/sky130_ldo_01v8/netlistlabel-overlay/annotation.json",
     "annotation_sha256": "ee4318eec46fed0ed75606e2083b66a41389e99f1f60fe646d0cf2d4a56773c3",
     "eval": "examples/sky130_ldo_01v8/netlistlabel-overlay/eval/eval.json",
-    "eval_sha256": "9fd7ded1fd3b2de0d4428b2b500bf262b5e4974f0c34f6f60e810bf383d3d84b"
+    "eval_sha256": "9fd7ded1fd3b2de0d4428b2b500bf262b5e4974f0c34f6f60e810bf383d3d84b",
+    "connectivity": "examples/sky130_ldo_01v8/netlistlabel-overlay/annotation.json"
   },
   "ports": [
     {
@@ -1640,6 +1641,7 @@
   "unknowns": [
     {
       "id": "U-001",
+      "status": "open",
       "description": "exact DNW/well boundary polygons inside DNW1/DNW2",
       "owner": "analog+layout",
       "blocking": false,
@@ -1647,13 +1649,15 @@
     },
     {
       "id": "U-002",
-      "description": "passive values and exact physical footprints beyond the specified placeholder blocks",
+      "description": "passive electrical values (XR4/XR5/XR6 ohms, XC1/XC3 farads); the netlist carries W/L/m only",
       "owner": "analog+layout",
-      "blocking": false,
-      "verification": "A3 passive primitive review; values are absent from the source netlist"
+      "blocking": true,
+      "status": "open",
+      "verification": "owner supplies the five values (or the MIM sheet density plus resistor sheet resistance); A1 stays blocked until then"
     },
     {
       "id": "U-003",
+      "status": "open",
       "description": "x1/x2 actual LEF/GDS; 5x5 is a user-confirmed placeholder",
       "owner": "analog+layout",
       "blocking": false,
@@ -1661,6 +1665,7 @@
     },
     {
       "id": "U-004",
+      "status": "open",
       "description": "VOUT/pass-device physical output placement",
       "owner": "analog+layout",
       "blocking": false,
@@ -1671,44 +1676,44 @@
     {
       "item": "device:XM60",
       "status": "pending",
-      "basis": "",
-      "ref": "netlistlabel-overlay/annotation.json#review_queue"
+      "basis": "owner manual role review pending",
+      "ref": "a1-batch2-decisions.md"
     },
     {
       "item": "device:XC1",
       "status": "pending",
-      "basis": "",
-      "ref": "netlistlabel-overlay/annotation.json#review_queue"
+      "basis": "netlist gives W/L/m only; capacitance value requires the MIM density",
+      "ref": "examples/sky130_ldo_01v8/ldo.sp:18"
     },
     {
       "item": "device:XM70",
       "status": "pending",
-      "basis": "",
-      "ref": "netlistlabel-overlay/annotation.json#review_queue"
+      "basis": "owner manual role review pending",
+      "ref": "a1-batch2-decisions.md"
     },
     {
       "item": "device:XC3",
       "status": "pending",
-      "basis": "",
-      "ref": "netlistlabel-overlay/annotation.json#review_queue"
+      "basis": "netlist gives W/L/m only; capacitance value requires the MIM density",
+      "ref": "examples/sky130_ldo_01v8/ldo.sp:36"
     },
     {
       "item": "device:XM79",
       "status": "pending",
-      "basis": "",
-      "ref": "netlistlabel-overlay/annotation.json#review_queue"
+      "basis": "owner manual role review pending",
+      "ref": "a1-batch2-decisions.md"
     },
     {
       "item": "device:XM82",
       "status": "pending",
-      "basis": "",
-      "ref": "netlistlabel-overlay/annotation.json#review_queue"
+      "basis": "owner manual role review pending",
+      "ref": "a1-batch2-decisions.md"
     },
     {
       "item": "net:VERR",
-      "status": "pending",
-      "basis": "",
-      "ref": "netlistlabel-overlay/annotation.json#review_queue"
+      "status": "accepted",
+      "basis": "owner review 2026-12-03: VERR is a reference node; source class=signal stays a proposal label",
+      "ref": "owner review 2026-12-03"
     }
   ],
   "assumptions": [

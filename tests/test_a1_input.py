@@ -41,13 +41,23 @@ class LdoA1BaselineTest(unittest.TestCase):
         cls.data, cls.ctx = load_target(LDO, root=ROOT)
         cls.acceptance = evaluate(cls.data, cls.ctx)
 
-    def test_stage_is_conditional_not_accepted(self):
-        self.assertEqual(self.acceptance.recommendation, "CONDITIONAL_PASS")
-        self.assertEqual(self.acceptance.input_status, "pending_owner_acceptance")
+    def test_gate_is_blocked_on_the_open_passive_value_unknown(self):
+        self.assertEqual(self.acceptance.recommendation, "FAIL")
+        self.assertEqual(self.acceptance.input_status, "rejected")
+        self.assertEqual(
+            [check.id for check in self.acceptance.blocking], ["ledger.blocking_unknowns"]
+        )
 
-    def test_no_blocking_failure(self):
-        self.assertEqual(self.acceptance.blocking, [])
-        self.assertEqual(self.acceptance.failures, [])
+    def test_closing_u002_restores_conditional_pass(self):
+        import copy
+
+        data = copy.deepcopy(self.data)
+        for unknown in data["unknowns"]:
+            if unknown.get("id") == "U-002":
+                unknown["status"] = "closed"
+        acceptance = evaluate(data, self.ctx)
+        self.assertEqual(acceptance.recommendation, "CONDITIONAL_PASS")
+        self.assertEqual(acceptance.blocking, [])
 
     def test_counts_match_the_a1_baseline(self):
         for key, expected in (
@@ -257,7 +267,7 @@ class ToolTest(unittest.TestCase):
                 self.assertTrue(paths[key].is_file(), key)
             written = json.loads(paths["json"].read_text(encoding="utf-8"))
             self.assertEqual(written["checks"], acceptance.to_dict()["checks"])
-            self.assertEqual(written["recommendation"], "CONDITIONAL_PASS")
+            self.assertEqual(written["recommendation"], acceptance.recommendation)
             self.assertEqual(len(written["artifacts"]["packet_sha256"]), 64)
 
 

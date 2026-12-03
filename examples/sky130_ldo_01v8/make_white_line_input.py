@@ -22,6 +22,22 @@ OUT = ROOT / "white-line-input.json"
 # The electrical m stays 1; these are physical segment counts.
 # True folded xhigh geometry: 10 um x 0.35 um segments, 0.5 um pitch gap.
 # 2 columns for the long resistors; one column for the short degeneration R.
+# Owner responses to the source review_queue (2026-12-03).  Items that stay
+# pending keep A1 blocked; they are listed in a1-batch2-decisions.md.
+REVIEW_RESOLUTION = {
+    "device:XM60": {"status": "pending", "basis": "owner manual role review pending", "ref": "a1-batch2-decisions.md"},
+    "device:XM70": {"status": "pending", "basis": "owner manual role review pending", "ref": "a1-batch2-decisions.md"},
+    "device:XM79": {"status": "pending", "basis": "owner manual role review pending", "ref": "a1-batch2-decisions.md"},
+    "device:XM82": {"status": "pending", "basis": "owner manual role review pending", "ref": "a1-batch2-decisions.md"},
+    "device:XC1": {"status": "pending", "basis": "netlist gives W/L/m only; capacitance value requires the MIM density", "ref": "examples/sky130_ldo_01v8/ldo.sp:18"},
+    "device:XC3": {"status": "pending", "basis": "netlist gives W/L/m only; capacitance value requires the MIM density", "ref": "examples/sky130_ldo_01v8/ldo.sp:36"},
+    "net:VERR": {
+        "status": "accepted",
+        "basis": "owner review 2026-12-03: VERR is a reference node; source class=signal stays a proposal label",
+        "ref": "owner review 2026-12-03",
+    },
+}
+
 RES_LAYOUT = {
     "XR4": {"rows": 13, "cols": 2, "cell_um": [10.0, 0.85], "active": 18, "dummy": 7,  "block_um": [20.0, 10.55]},
     "XR5": {"rows": 25, "cols": 2, "cell_um": [10.0, 0.85], "active": 36, "dummy": 13, "block_um": [20.0, 20.75]},
@@ -268,6 +284,7 @@ def main() -> None:
             "annotation_sha256": sha256(ANNOTATION),
             "eval": "examples/sky130_ldo_01v8/netlistlabel-overlay/eval/eval.json",
             "eval_sha256": sha256(EVAL),
+            "connectivity": "examples/sky130_ldo_01v8/netlistlabel-overlay/annotation.json",
         },
         "ports": [
             {
@@ -349,6 +366,7 @@ def main() -> None:
         "unknowns": [
             {
                 "id": "U-001",
+                "status": "open",
                 "description": "exact DNW/well boundary polygons inside DNW1/DNW2",
                 "owner": "analog+layout",
                 "blocking": False,
@@ -356,13 +374,15 @@ def main() -> None:
             },
             {
                 "id": "U-002",
-                "description": "passive values and exact physical footprints beyond the specified placeholder blocks",
+                "description": "passive electrical values (XR4/XR5/XR6 ohms, XC1/XC3 farads); the netlist carries W/L/m only",
                 "owner": "analog+layout",
-                "blocking": False,
-                "verification": "A3 passive primitive review; values are absent from the source netlist",
+                "blocking": True,
+                "status": "open",
+                "verification": "owner supplies the five values (or the MIM sheet density plus resistor sheet resistance); A1 stays blocked until then",
             },
             {
                 "id": "U-003",
+                "status": "open",
                 "description": "x1/x2 actual LEF/GDS; 5x5 is a user-confirmed placeholder",
                 "owner": "analog+layout",
                 "blocking": False,
@@ -370,6 +390,7 @@ def main() -> None:
             },
             {
                 "id": "U-004",
+                "status": "open",
                 "description": "VOUT/pass-device physical output placement",
                 "owner": "analog+layout",
                 "blocking": False,
@@ -378,12 +399,12 @@ def main() -> None:
         ],
         "review_resolution": [
             {
-                "item": f"{q['kind']}:{q['name']}",
-                "status": "pending",
-                "basis": "",
-                "ref": "netlistlabel-overlay/annotation.json#review_queue",
+                "item": item,
+                "status": REVIEW_RESOLUTION.get(item, {"status": "pending", "basis": "", "ref": ""})["status"],
+                "basis": REVIEW_RESOLUTION.get(item, {"status": "pending", "basis": "", "ref": ""})["basis"],
+                "ref": REVIEW_RESOLUTION.get(item, {"status": "pending", "basis": "", "ref": ""})["ref"],
             }
-            for q in annotation.get("review_queue", [])
+            for item in [f"{q['kind']}:{q['name']}" for q in annotation.get("review_queue", [])]
         ],
         "assumptions": [
             "W/L/nf/m come from the NetlistLabel overlay; R/C values are not in the netlist.",

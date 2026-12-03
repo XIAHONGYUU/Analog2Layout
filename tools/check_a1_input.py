@@ -145,15 +145,15 @@ def _check(
         print("  run: python3 tools/check_a1_input.py")
         return 1
 
-    if strict and acceptance.warnings:
+    if strict and (acceptance.failures or acceptance.warnings):
         print(
-            f"A1 CHECK: FAIL — --strict treats {len(acceptance.warnings)} warnings as failure"
+            f"A1 CHECK: FAIL — --strict treats {len(acceptance.failures)} failures and "
+            f"{len(acceptance.warnings)} warnings as failure"
         )
         return 1
-    status = "CONDITIONAL_PASS" if acceptance.warnings else "PASS"
     print(
-        f"A1 CHECK: {status} — artifacts current, {len(acceptance.checks)} checks, "
-        f"{len(acceptance.warnings)} warnings"
+        f"A1 CHECK: artifacts current — verdict {acceptance.recommendation}, "
+        f"{len(acceptance.checks)} checks, {len(acceptance.warnings)} warnings"
     )
     return 0
 

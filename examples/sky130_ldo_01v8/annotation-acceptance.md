@@ -1,8 +1,8 @@
 # A1 input acceptance — examples/sky130_ldo_01v8
 
 - stage: **A1**
-- recommendation: **CONDITIONAL_PASS**
-- input_status: `pending_owner_acceptance`
+- recommendation: **FAIL**
+- input_status: `rejected`
 - counts: 41 MOS · 12 banks · 5 passives · 2 blackboxes · 9 groups
 
 
@@ -22,6 +22,7 @@
 | `source.overlay_hash` | PASS | yes | contract 7a20f5fd0d72616d… vs overlay 7a20f5fd0d72616d… |
 | `source.annotation_hash` | PASS | yes | contract ee4318eec46fed0e… vs annotation.json ee4318eec46fed0e… |
 | `source.eval_hash` | PASS | yes | contract 9fd7ded1fd3b2de0… vs eval/eval.json 9fd7ded1fd3b2de0… |
+| `source.connectivity` | PASS | yes | connectivity source examples/sky130_ldo_01v8/netlistlabel-overlay/annotation.json |
 | `input.schema` | PASS | yes | schema PASS |
 | `parse.netlist` | PASS | yes | 41 MOS parsed, 0 errors |
 | `parse.warnings` | INFO | no | 6 annotation warnings: XM54: role tail_current needs a match group; add match= or give the instance a semantic name token |
@@ -51,9 +52,10 @@
 | `blackboxes.status` | PASS | yes | blackboxes carry footprint_um2 + review_status |
 | `blackboxes.placeholder` | WARN | no | x1, x2 are user-confirmed placeholders, not LEF/GDS |
 | `ledger.unknowns` | PASS | no | 4 structured unknowns |
+| `ledger.blocking_unknowns` | FAIL | yes | 1 open blocking unknown(s): U-002; A1 exit requires them closed |
 | `ledger.assumptions` | PASS | no | 9 assumptions recorded |
 | `ledger.decisions` | PASS | no | 3 decision refs resolved: D-021, D-023, D-024 |
-| `review.queue` | WARN | no | 7/7 source review items still pending: device:XC1, device:XC3, device:XM60, device:XM70, device:XM79, device:XM82 |
+| `review.queue` | WARN | no | 6/7 source review items still pending: device:XC1, device:XC3, device:XM60, device:XM70, device:XM79, device:XM82 |
 | `rules.provenance` | PASS | yes | SKY130 open PDK / sky130.lydrc · downloaded 2026-10-26 |
 | `rules.heuristic_split` | WARN | no | no per-rule grade field; ring/pass_ring values mix PDK facts and heuristics (docs/14 §, D-021) |
 | `testbench.excluded` | PASS | yes | no supplies, ideal sources or testbench loads in the layout contract |
@@ -63,13 +65,13 @@
 
 ## Blocking
 
-- none
+- `ledger.blocking_unknowns`: 1 open blocking unknown(s): U-002; A1 exit requires them closed
 
 ## Warnings (non-blocking)
 
 - `coverage.bank_singleton`: single-device banks are not marked singleton in bank-specs: NMOS_3X9_BANK, PMOS_1X10_BANK
 - `blackboxes.placeholder`: x1, x2 are user-confirmed placeholders, not LEF/GDS
-- `review.queue`: 7/7 source review items still pending: device:XC1, device:XC3, device:XM60, device:XM70, device:XM79, device:XM82
+- `review.queue`: 6/7 source review items still pending: device:XC1, device:XC3, device:XM60, device:XM70, device:XM79, device:XM82
 - `rules.heuristic_split`: no per-rule grade field; ring/pass_ring values mix PDK facts and heuristics (docs/14 §, D-021)
 - `source.semantic_status`: overlay is 'PROPOSAL, NOT APPROVED'; review is 'sampled human review: 44 device + 6 net + 8 port; not global accuracy'
 - `geometry.passive_status`: 5/5 passive blocks are draft in bank-specs (XC1, XC3, XR4, XR5, XR6); the XR_GROUP freeze lives in passive-banks/XR_GROUP_FROZEN.md, not in bank-specs
@@ -77,10 +79,10 @@
 
 ## Unknowns
 
-- {'id': 'U-001', 'description': 'exact DNW/well boundary polygons inside DNW1/DNW2', 'owner': 'analog+layout', 'blocking': False, 'verification': 'A3/A4 geometry checked against pdk/sky130/facts.json'}
-- {'id': 'U-002', 'description': 'passive values and exact physical footprints beyond the specified placeholder blocks', 'owner': 'analog+layout', 'blocking': False, 'verification': 'A3 passive primitive review; values are absent from the source netlist'}
-- {'id': 'U-003', 'description': 'x1/x2 actual LEF/GDS; 5x5 is a user-confirmed placeholder', 'owner': 'analog+layout', 'blocking': False, 'verification': 'replace with LEF/GDS before A5 freeze'}
-- {'id': 'U-004', 'description': 'VOUT/pass-device physical output placement', 'owner': 'analog+layout', 'blocking': False, 'verification': 'A4 white-line placement review; output_outer is a soft priority'}
+- {'id': 'U-001', 'status': 'open', 'description': 'exact DNW/well boundary polygons inside DNW1/DNW2', 'owner': 'analog+layout', 'blocking': False, 'verification': 'A3/A4 geometry checked against pdk/sky130/facts.json'}
+- {'id': 'U-002', 'description': 'passive electrical values (XR4/XR5/XR6 ohms, XC1/XC3 farads); the netlist carries W/L/m only', 'owner': 'analog+layout', 'blocking': True, 'status': 'open', 'verification': 'owner supplies the five values (or the MIM sheet density plus resistor sheet resistance); A1 stays blocked until then'}
+- {'id': 'U-003', 'status': 'open', 'description': 'x1/x2 actual LEF/GDS; 5x5 is a user-confirmed placeholder', 'owner': 'analog+layout', 'blocking': False, 'verification': 'replace with LEF/GDS before A5 freeze'}
+- {'id': 'U-004', 'status': 'open', 'description': 'VOUT/pass-device physical output placement', 'owner': 'analog+layout', 'blocking': False, 'verification': 'A4 white-line placement review; output_outer is a soft priority'}
 
 ## Assumptions
 

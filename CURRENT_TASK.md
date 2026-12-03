@@ -53,10 +53,13 @@ A0–A5 暂定；review packet 用 HTML；检查文档可进入公开仓库。
 - 2026-12-03 实现 A1 v0.2：`a2l/a1.py` + `tools/check_a1_input.py` +
   `schemas/input_lock.schema.json` + `tests/test_a1_input.py`（53 tests）。
   - LDO 首轮：**CONDITIONAL_PASS**，42 checks，0 blocking / 7 warning；
-    `input_status=pending_owner_acceptance`，owner 尚未签字；
+    2026-12-03 Batch 2 部分回答后：**44 checks，1 blocking（U-002 passive 值）→ FAIL**；
+    owner 尚未签字（先审查文件）；
   - A 档补强：raw↔overlay、非 MOS 器件、role/group 源一致性、bank 成员集合、
     单器件 bank 五项交叉核对；`--check` 现在重渲染 packet/markdown，
     packet 渲染签字人与状态表；CI 增加 A1 步骤；
+  - Batch 2 已记录：D5=A（连接关系以 annotation.json 为唯一来源）、D7=B（值未补齐则卡住）、
+    D8 接受 6 条已知状态；VERR 由 owner 定为参考节点；4 个 MOS 角色待人工判断；
   - Batch 1 收口：契约升 v1.1，新增 `ports`（8）、`match_group`（16）、
     passive/blackbox `terminals`、`decision_refs`、`review_resolution`，
     `unknowns` 结构化；lock 扩展到 12 个源（含 annotation/eval/provenance）；
@@ -92,8 +95,8 @@ A0–A5 暂定；review packet 用 HTML；检查文档可进入公开仓库。
 
 ## 下一步
 
-1. 先做 Batch 2 决策（见 `examples/sky130_ldo_01v8/a1-batch2-decisions.md`）：
-   连接关系策略、7 条 review_queue 结论、passive 值是否阻塞；然后重跑 A1 并由 owner 签字。
+1. 等 owner 补齐 5 个 passive 值和 4 个 MOS 角色判断，关闭 U-002、更新
+   `review_resolution`，重跑 A1 后再签字（见 `a1-batch2-decisions.md`）。
 2. 确定 canonical primitive 常量（`bank-specs` 与 `bank-library` 的 SD/SP/EXT/dummy
    口径），重生成 bank-library 使 11 条 `P030` 归零。
 3. 由 owner 决定 `group_gap_um` 语义（仅同行，还是所有相邻对象）；据此更新

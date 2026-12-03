@@ -2,8 +2,8 @@
   "format": "a2l-a1-acceptance/1",
   "stage": "A1",
   "target": "examples/sky130_ldo_01v8",
-  "recommendation": "CONDITIONAL_PASS",
-  "input_status": "pending_owner_acceptance",
+  "recommendation": "FAIL",
+  "input_status": "rejected",
   "counts": {
     "devices": 41,
     "banks": 12,
@@ -42,6 +42,12 @@
       "status": "PASS",
       "blocking": true,
       "evidence": "contract 9fd7ded1fd3b2de0… vs eval/eval.json 9fd7ded1fd3b2de0…"
+    },
+    {
+      "id": "source.connectivity",
+      "status": "PASS",
+      "blocking": true,
+      "evidence": "connectivity source examples/sky130_ldo_01v8/netlistlabel-overlay/annotation.json"
     },
     {
       "id": "input.schema",
@@ -218,6 +224,12 @@
       "evidence": "4 structured unknowns"
     },
     {
+      "id": "ledger.blocking_unknowns",
+      "status": "FAIL",
+      "blocking": true,
+      "evidence": "1 open blocking unknown(s): U-002; A1 exit requires them closed"
+    },
+    {
       "id": "ledger.assumptions",
       "status": "PASS",
       "blocking": false,
@@ -233,7 +245,7 @@
       "id": "review.queue",
       "status": "WARN",
       "blocking": false,
-      "evidence": "7/7 source review items still pending: device:XC1, device:XC3, device:XM60, device:XM70, device:XM79, device:XM82"
+      "evidence": "6/7 source review items still pending: device:XC1, device:XC3, device:XM60, device:XM70, device:XM79, device:XM82"
     },
     {
       "id": "rules.provenance",
@@ -272,7 +284,9 @@
       "evidence": "ports pending for 12/12 banks; deferred explicitly, blocking for routing (not A1)"
     }
   ],
-  "blocking": [],
+  "blocking": [
+    "ledger.blocking_unknowns"
+  ],
   "warnings": [
     "coverage.bank_singleton",
     "blackboxes.placeholder",
@@ -285,6 +299,7 @@
   "unknowns": [
     {
       "id": "U-001",
+      "status": "open",
       "description": "exact DNW/well boundary polygons inside DNW1/DNW2",
       "owner": "analog+layout",
       "blocking": false,
@@ -292,13 +307,15 @@
     },
     {
       "id": "U-002",
-      "description": "passive values and exact physical footprints beyond the specified placeholder blocks",
+      "description": "passive electrical values (XR4/XR5/XR6 ohms, XC1/XC3 farads); the netlist carries W/L/m only",
       "owner": "analog+layout",
-      "blocking": false,
-      "verification": "A3 passive primitive review; values are absent from the source netlist"
+      "blocking": true,
+      "status": "open",
+      "verification": "owner supplies the five values (or the MIM sheet density plus resistor sheet resistance); A1 stays blocked until then"
     },
     {
       "id": "U-003",
+      "status": "open",
       "description": "x1/x2 actual LEF/GDS; 5x5 is a user-confirmed placeholder",
       "owner": "analog+layout",
       "blocking": false,
@@ -306,6 +323,7 @@
     },
     {
       "id": "U-004",
+      "status": "open",
       "description": "VOUT/pass-device physical output placement",
       "owner": "analog+layout",
       "blocking": false,
@@ -324,7 +342,7 @@
     "White-line is layout intent, not DRC/LVS/PEX signoff."
   ],
   "artifacts": {
-    "packet_sha256": "fd16b0a4dd0d1a808f6e2e36ef15170925958201b87677ef62e5f18ce8e3be8b"
+    "packet_sha256": "604384e81db1d75c2f3ea270b5dda3c2ed1387cd6d6c5153b0579bc4cbbb26c6"
   },
   "signed_by": {},
   "status_counts": {

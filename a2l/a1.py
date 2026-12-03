@@ -428,6 +428,17 @@ def evaluate(
             blocking=True,
         )
 
+    connectivity = semantic.get("connectivity")
+    lock_by_path = {source.get("path"): source for source in locked}
+    connectivity_entry = lock_by_path.get(connectivity)
+    add(
+        "source.connectivity",
+        "PASS" if connectivity_entry and connectivity_entry.get("exists") else "FAIL",
+        f"connectivity source {connectivity}" if connectivity_entry and connectivity_entry.get("exists")
+        else f"connectivity source is not one of the locked files: {connectivity!r}",
+        blocking=True,
+    )
+
     # -- A1.2 parse / structure -----------------------------------------
     if ctx.schema is None:
         add("input.schema", "FAIL", "white_line_input.schema.json not loaded", blocking=True)
@@ -913,14 +924,28 @@ def evaluate(
         )
     else:
         add("ledger.unknowns", "PASS", f"{len(structured)} structured unknowns")
-    unstructured_blocking = [
-        u for u in unknowns if isinstance(u, dict) and u.get("blocking") and not u.get("verification")
+    open_blocking = [
+        u for u in structured if u.get("blocking") and u.get("status") != "closed"
     ]
-    if unstructured_blocking:
+    if open_blocking:
         add(
             "ledger.blocking_unknowns",
             "FAIL",
-            f"{len(unstructured_blocking)} blocking unknowns lack a verification plan",
+            f"{len(open_blocking)} open blocking unknown(s): "
+            f"{', '.join(str(u.get('id')) for u in open_blocking)}; "
+            "A1 exit requires them closed",
+            blocking=True,
+        )
+    elif any(u.get("blocking") for u in structured):
+        add("ledger.blocking_unknowns", "PASS", "all blocking unknowns are closed")
+    no_plan = [
+        u for u in structured if u.get("blocking") and not u.get("verification")
+    ]
+    if no_plan:
+        add(
+            "ledger.blocking_unknowns_plan",
+            "FAIL",
+            f"{len(no_plan)} blocking unknowns lack a verification plan",
             blocking=True,
         )
     add(

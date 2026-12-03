@@ -47,8 +47,8 @@
 <h1>A1 输入验收 — examples/sky130_ldo_01v8</h1>
 <p class="sub">阶段门 A1 · 目标 examples/sky130_ldo_01v8 · owner unassigned · date 2026-12-03 · 检查器版本 a2l-a1-acceptance/1</p>
 
-<div class="banner warn">
-  <b>推荐结论：CONDITIONAL_PASS</b> · input_status <code>pending_owner_acceptance</code><br><span class="sub">待 owner 决定：accept / conditional accept / reject。检查器只给证据，不签阶段门。</span>
+<div class="banner bad">
+  <b>推荐结论：FAIL</b> · input_status <code>rejected</code><br><span class="sub">待 owner 决定：accept / conditional accept / reject。检查器只给证据，不签阶段门。</span>
 </div>
 
 <div class="grid">
@@ -86,7 +86,7 @@
 <tr><td><code>annotation</code></td><td>examples/sky130_ldo_01v8/netlistlabel-overlay/annotation.json</td><td><code>ee4318eec46fed0e…</code></td><td>required</td></tr>
 <tr><td><code>overlay_eval</code></td><td>examples/sky130_ldo_01v8/netlistlabel-overlay/eval/eval.json</td><td><code>9fd7ded1fd3b2de0…</code></td><td>required</td></tr>
 <tr><td><code>overlay_provenance</code></td><td>examples/sky130_ldo_01v8/netlistlabel-overlay/provenance.json</td><td><code>a389fb20f7962a29…</code></td><td>optional</td></tr>
-<tr><td><code>white_line_input</code></td><td>examples/sky130_ldo_01v8/white-line-input.json</td><td><code>fa5ece5fe252b098…</code></td><td>required</td></tr>
+<tr><td><code>white_line_input</code></td><td>examples/sky130_ldo_01v8/white-line-input.json</td><td><code>64729248a623f3c8…</code></td><td>required</td></tr>
 <tr><td><code>bank_specs</code></td><td>examples/sky130_ldo_01v8/bank-specs.json</td><td><code>a03bddaa68b6fd9a…</code></td><td>required</td></tr>
 <tr><td><code>bank_library</code></td><td>examples/sky130_ldo_01v8/banks/bank-library.json</td><td><code>f5cff8f81e099ed8…</code></td><td>optional</td></tr>
 <tr><td><code>matching_review</code></td><td>examples/sky130_ldo_01v8/matching-review.md</td><td><code>568e629c29c4e992…</code></td><td>optional</td></tr>
@@ -98,18 +98,18 @@
 <div class="cols">
   <section>
     <h2>Blocking</h2>
-    <div class="panel"><ul><li>none</li></ul></div>
+    <div class="panel"><ul><li><code>ledger.blocking_unknowns</code> — 1 open blocking unknown(s): U-002; A1 exit requires them closed</li></ul></div>
   </section>
   <section>
     <h2>Non-blocking / warnings</h2>
-    <div class="panel"><ul><li><code>coverage.bank_singleton</code> — single-device banks are not marked singleton in bank-specs: NMOS_3X9_BANK, PMOS_1X10_BANK</li><li><code>blackboxes.placeholder</code> — x1, x2 are user-confirmed placeholders, not LEF/GDS</li><li><code>review.queue</code> — 7/7 source review items still pending: device:XC1, device:XC3, device:XM60, device:XM70, device:XM79, device:XM82</li><li><code>rules.heuristic_split</code> — no per-rule grade field; ring/pass_ring values mix PDK facts and heuristics (docs/14 §, D-021)</li><li><code>source.semantic_status</code> — overlay is 'PROPOSAL, NOT APPROVED'; review is 'sampled human review: 44 device + 6 net + 8 port; not global accuracy'</li><li><code>geometry.passive_status</code> — 5/5 passive blocks are draft in bank-specs (XC1, XC3, XR4, XR5, XR6); the XR_GROUP freeze lives in passive-banks/XR_GROUP_FROZEN.md, not in bank-specs</li><li><code>geometry.ports_pending</code> — ports pending for 12/12 banks; deferred explicitly, blocking for routing (not A1)</li></ul></div>
+    <div class="panel"><ul><li><code>coverage.bank_singleton</code> — single-device banks are not marked singleton in bank-specs: NMOS_3X9_BANK, PMOS_1X10_BANK</li><li><code>blackboxes.placeholder</code> — x1, x2 are user-confirmed placeholders, not LEF/GDS</li><li><code>review.queue</code> — 6/7 source review items still pending: device:XC1, device:XC3, device:XM60, device:XM70, device:XM79, device:XM82</li><li><code>rules.heuristic_split</code> — no per-rule grade field; ring/pass_ring values mix PDK facts and heuristics (docs/14 §, D-021)</li><li><code>source.semantic_status</code> — overlay is 'PROPOSAL, NOT APPROVED'; review is 'sampled human review: 44 device + 6 net + 8 port; not global accuracy'</li><li><code>geometry.passive_status</code> — 5/5 passive blocks are draft in bank-specs (XC1, XC3, XR4, XR5, XR6); the XR_GROUP freeze lives in passive-banks/XR_GROUP_FROZEN.md, not in bank-specs</li><li><code>geometry.ports_pending</code> — ports pending for 12/12 banks; deferred explicitly, blocking for routing (not A1)</li></ul></div>
   </section>
 </div>
 
 <div class="cols">
   <section>
     <h2>Unknowns</h2>
-    <div class="panel"><ul><li>{'id': 'U-001', 'description': 'exact DNW/well boundary polygons inside DNW1/DNW2', 'owner': 'analog+layout', 'blocking': False, 'verification': 'A3/A4 geometry checked against pdk/sky130/facts.json'}</li><li>{'id': 'U-002', 'description': 'passive values and exact physical footprints beyond the specified placeholder blocks', 'owner': 'analog+layout', 'blocking': False, 'verification': 'A3 passive primitive review; values are absent from the source netlist'}</li><li>{'id': 'U-003', 'description': 'x1/x2 actual LEF/GDS; 5x5 is a user-confirmed placeholder', 'owner': 'analog+layout', 'blocking': False, 'verification': 'replace with LEF/GDS before A5 freeze'}</li><li>{'id': 'U-004', 'description': 'VOUT/pass-device physical output placement', 'owner': 'analog+layout', 'blocking': False, 'verification': 'A4 white-line placement review; output_outer is a soft priority'}</li></ul></div>
+    <div class="panel"><ul><li>{'id': 'U-001', 'status': 'open', 'description': 'exact DNW/well boundary polygons inside DNW1/DNW2', 'owner': 'analog+layout', 'blocking': False, 'verification': 'A3/A4 geometry checked against pdk/sky130/facts.json'}</li><li>{'id': 'U-002', 'description': 'passive electrical values (XR4/XR5/XR6 ohms, XC1/XC3 farads); the netlist carries W/L/m only', 'owner': 'analog+layout', 'blocking': True, 'status': 'open', 'verification': 'owner supplies the five values (or the MIM sheet density plus resistor sheet resistance); A1 stays blocked until then'}</li><li>{'id': 'U-003', 'status': 'open', 'description': 'x1/x2 actual LEF/GDS; 5x5 is a user-confirmed placeholder', 'owner': 'analog+layout', 'blocking': False, 'verification': 'replace with LEF/GDS before A5 freeze'}</li><li>{'id': 'U-004', 'status': 'open', 'description': 'VOUT/pass-device physical output placement', 'owner': 'analog+layout', 'blocking': False, 'verification': 'A4 white-line placement review; output_outer is a soft priority'}</li></ul></div>
   </section>
   <section>
     <h2>Assumptions</h2>
@@ -130,6 +130,7 @@
 <tr><td><code>source.overlay_hash</code></td><td><span class="pill ok">PASS</span></td><td>yes</td><td>contract 7a20f5fd0d72616d… vs overlay 7a20f5fd0d72616d…</td></tr>
 <tr><td><code>source.annotation_hash</code></td><td><span class="pill ok">PASS</span></td><td>yes</td><td>contract ee4318eec46fed0e… vs annotation.json ee4318eec46fed0e…</td></tr>
 <tr><td><code>source.eval_hash</code></td><td><span class="pill ok">PASS</span></td><td>yes</td><td>contract 9fd7ded1fd3b2de0… vs eval/eval.json 9fd7ded1fd3b2de0…</td></tr>
+<tr><td><code>source.connectivity</code></td><td><span class="pill ok">PASS</span></td><td>yes</td><td>connectivity source examples/sky130_ldo_01v8/netlistlabel-overlay/annotation.json</td></tr>
 <tr><td><code>input.schema</code></td><td><span class="pill ok">PASS</span></td><td>yes</td><td>schema PASS</td></tr>
 <tr><td><code>parse.netlist</code></td><td><span class="pill ok">PASS</span></td><td>yes</td><td>41 MOS parsed, 0 errors</td></tr>
 <tr><td><code>parse.warnings</code></td><td><span class="pill muted">INFO</span></td><td>no</td><td>6 annotation warnings: XM54: role tail_current needs a match group; add match= or give the instance a semantic name token</td></tr>
@@ -159,9 +160,10 @@
 <tr><td><code>blackboxes.status</code></td><td><span class="pill ok">PASS</span></td><td>yes</td><td>blackboxes carry footprint_um2 + review_status</td></tr>
 <tr><td><code>blackboxes.placeholder</code></td><td><span class="pill warn">WARN</span></td><td>no</td><td>x1, x2 are user-confirmed placeholders, not LEF/GDS</td></tr>
 <tr><td><code>ledger.unknowns</code></td><td><span class="pill ok">PASS</span></td><td>no</td><td>4 structured unknowns</td></tr>
+<tr><td><code>ledger.blocking_unknowns</code></td><td><span class="pill bad">FAIL</span></td><td>yes</td><td>1 open blocking unknown(s): U-002; A1 exit requires them closed</td></tr>
 <tr><td><code>ledger.assumptions</code></td><td><span class="pill ok">PASS</span></td><td>no</td><td>9 assumptions recorded</td></tr>
 <tr><td><code>ledger.decisions</code></td><td><span class="pill ok">PASS</span></td><td>no</td><td>3 decision refs resolved: D-021, D-023, D-024</td></tr>
-<tr><td><code>review.queue</code></td><td><span class="pill warn">WARN</span></td><td>no</td><td>7/7 source review items still pending: device:XC1, device:XC3, device:XM60, device:XM70, device:XM79, device:XM82</td></tr>
+<tr><td><code>review.queue</code></td><td><span class="pill warn">WARN</span></td><td>no</td><td>6/7 source review items still pending: device:XC1, device:XC3, device:XM60, device:XM70, device:XM79, device:XM82</td></tr>
 <tr><td><code>rules.provenance</code></td><td><span class="pill ok">PASS</span></td><td>yes</td><td>SKY130 open PDK / sky130.lydrc · downloaded 2026-10-26</td></tr>
 <tr><td><code>rules.heuristic_split</code></td><td><span class="pill warn">WARN</span></td><td>no</td><td>no per-rule grade field; ring/pass_ring values mix PDK facts and heuristics (docs/14 §, D-021)</td></tr>
 <tr><td><code>testbench.excluded</code></td><td><span class="pill ok">PASS</span></td><td>yes</td><td>no supplies, ideal sources or testbench loads in the layout contract</td></tr>

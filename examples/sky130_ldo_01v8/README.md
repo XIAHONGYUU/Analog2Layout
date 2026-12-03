@@ -152,8 +152,8 @@ python3 tools/check_a1_input.py --check    # fail if any of them is stale
 python3 tools/check_a1_input.py --accept --owner <name>
 ```
 
-Current result: `CONDITIONAL_PASS` — 0 blocking, 7 non-blocking warnings, owner
-signature pending. Open the [one-page packet](a1-review-packet.html) first.
+Current result: `FAIL` — blocked on U-002 (passive electrical values not supplied
+by the owner); 7 non-blocking warnings; signature pending. Open the [one-page packet](a1-review-packet.html) first.
 The remaining semantic decisions are collected in
 [a1-batch2-decisions.md](a1-batch2-decisions.md).
 

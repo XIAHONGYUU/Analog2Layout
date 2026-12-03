@@ -52,7 +52,7 @@
       "role": "geometry/constraint contract",
       "required": true,
       "exists": true,
-      "sha256": "fa5ece5fe252b098d994c308b81987b8c7157f27a8d409df3f70ad726d86164a"
+      "sha256": "64729248a623f3c8114c8ff09d64da2b79e44d4b3173b5678d93e459e6391794"
     },
     {
       "id": "bank_specs",
