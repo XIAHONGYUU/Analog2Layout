@@ -36,7 +36,10 @@ hashes, and keeps the review status visible.
 
 The generated [`white-line-input.json`](white-line-input.json) contains:
 
-- 41 MOS, 5 passives, 2 level-shifter black boxes, 9 groups;
+- 41 MOS, 5 passives, 2 level-shifter black boxes, 9 groups, 8 module ports;
+- `match_group` carries the 16 functional match tokens; `match` is the layout bank;
+- passives/blackboxes carry `terminals`; `review_resolution` lists the 7 source review items;
+- `unknowns` are structured U-001–U-004 objects with owner/blocking/verification;
 - `sd_mode=shared` for every MOS (user-confirmed, including `XM61`);
 - `XC3`/`XR6` marked `user_confirmed`; `XC3` is VREF input filter (role decap),
   `XR6` is source degeneration for XM66;
@@ -149,8 +152,10 @@ python3 tools/check_a1_input.py --check    # fail if any of them is stale
 python3 tools/check_a1_input.py --accept --owner <name>
 ```
 
-Current result: `CONDITIONAL_PASS` — 0 blocking, 9 non-blocking warnings, owner
+Current result: `CONDITIONAL_PASS` — 0 blocking, 7 non-blocking warnings, owner
 signature pending. Open the [one-page packet](a1-review-packet.html) first.
+The remaining semantic decisions are collected in
+[a1-batch2-decisions.md](a1-batch2-decisions.md).
 
 ## Known gaps
 

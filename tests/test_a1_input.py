@@ -62,9 +62,8 @@ class LdoA1BaselineTest(unittest.TestCase):
     def test_expected_findings_are_reported(self):
         findings = {check.id for check in self.acceptance.warnings}
         self.assertIn("source.semantic_status", findings)
-        self.assertIn("ledger.unknowns", findings)
-        self.assertIn("ledger.decisions", findings)
-        self.assertIn("semantics.match_mapping", findings)
+        self.assertIn("review.queue", findings)
+        self.assertIn("coverage.bank_singleton", findings)
         self.assertIn("geometry.ports_pending", findings)
 
     def test_bank_alias_is_explicit(self):
@@ -177,7 +176,15 @@ class InputLockTest(unittest.TestCase):
         self.assertEqual(lock["format"], "a2l-input-lock/1")
         self.assertEqual(lock["status"], "locked")
         ids = {source["id"] for source in lock["sources"]}
-        for required in ("netlist", "overlay", "white_line_input", "bank_specs", "pdk_facts"):
+        for required in (
+            "netlist",
+            "overlay",
+            "annotation",
+            "overlay_eval",
+            "white_line_input",
+            "bank_specs",
+            "pdk_facts",
+        ):
             self.assertIn(required, ids)
         for source in lock["sources"]:
             if source["exists"]:
@@ -416,3 +423,85 @@ class ArtifactCheckTest(unittest.TestCase):
                 unsigned, lock, out_dir=tmp, packet_path=Path(tmp) / "a1-review-packet.html"
             )
             self.assertEqual(problems, [])
+
+
+class SemanticSourceTest(unittest.TestCase):
+    """Ports, match groups, source lines and the review queue come from the
+    locked overlay, not from the contract's own claims."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.data, cls.ctx = load_target(LDO, root=ROOT)
+
+    def _evaluate(self, data=None, ctx=None):
+        return evaluate(data or self.data, ctx or self.ctx)
+
+    def test_ports_are_carried(self):
+        acceptance = self._evaluate()
+        self.assertEqual(status_of(acceptance, "ports.coverage"), "PASS")
+        self.assertEqual(len(self.data["ports"]), 8)
+
+    def test_missing_port_fails(self):
+        import copy
+
+        data = copy.deepcopy(self.data)
+        data["ports"] = data["ports"][:-1]
+        self.assertEqual(status_of(self._evaluate(data), "ports.coverage"), "FAIL")
+
+    def test_port_direction_drift_fails(self):
+        import copy
+
+        data = copy.deepcopy(self.data)
+        data["ports"][1]["direction"] = "input"
+        self.assertEqual(status_of(self._evaluate(data), "ports.coverage"), "FAIL")
+
+    def test_match_group_loss_fails(self):
+        import copy
+
+        data = copy.deepcopy(self.data)
+        victim = next(d for d in data["devices"] if d.get("match_group"))
+        victim.pop("match_group")
+        self.assertEqual(status_of(self._evaluate(data), "coverage.match_group"), "FAIL")
+
+    def test_stale_source_line_fails(self):
+        import copy
+
+        data = copy.deepcopy(self.data)
+        data["devices"][0]["source_line"] = 10
+        self.assertEqual(status_of(self._evaluate(data), "parse.source_lines"), "FAIL")
+
+    def test_review_queue_requires_every_item(self):
+        import copy
+
+        data = copy.deepcopy(self.data)
+        data["review_resolution"] = data["review_resolution"][1:]
+        self.assertEqual(status_of(self._evaluate(data), "review.queue"), "FAIL")
+
+    def test_review_queue_pending_is_reported(self):
+        findings = {c.id for c in self._evaluate().warnings}
+        self.assertIn("review.queue", findings)
+
+    def test_unknown_decision_ref_fails(self):
+        import copy
+
+        data = copy.deepcopy(self.data)
+        data["decision_refs"].append(
+            {"id": "D-999", "applies_to": "x", "note": "does not exist"}
+        )
+        self.assertEqual(status_of(self._evaluate(data), "ledger.decisions"), "FAIL")
+
+    def test_unknowns_are_structured(self):
+        acceptance = self._evaluate()
+        self.assertEqual(status_of(acceptance, "ledger.unknowns"), "PASS")
+        self.assertTrue(all(isinstance(u, dict) for u in acceptance.unknowns))
+
+    def test_annotation_hash_drift_fails(self):
+        import copy
+
+        ctx = copy.copy(self.ctx)
+        ctx.annotation_sha256 = "0" * 64
+        self.assertEqual(status_of(self._evaluate(ctx=ctx), "source.annotation_hash"), "FAIL")
+
+    def test_lock_covers_the_semantic_sources(self):
+        ids = {source["id"] for source in self.ctx.lock["sources"]}
+        self.assertTrue({"annotation", "overlay_eval", "overlay_provenance"} <= ids)

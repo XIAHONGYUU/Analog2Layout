@@ -14,6 +14,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 OVERLAY = ROOT / "netlistlabel-overlay" / "ldo.annotated.sp"
+ANNOTATION = ROOT / "netlistlabel-overlay" / "annotation.json"
+EVAL = ROOT / "netlistlabel-overlay" / "eval" / "eval.json"
 OUT = ROOT / "white-line-input.json"
 
 # Layout-only folding/dummy choices for the long xhigh resistors.
@@ -39,6 +41,9 @@ def parse_params(tokens):
 
 
 def main() -> None:
+    annotation = json.loads(ANNOTATION.read_text(encoding="utf-8"))
+    evaluated = json.loads(EVAL.read_text(encoding="utf-8"))
+    ann_devices = {d["name"]: d for d in annotation["devices"]}
     devices, passives, blackboxes = [], [], []
     groups = {}
     for lineno, raw in enumerate(OVERLAY.read_text(encoding="utf-8").splitlines(), 1):
@@ -79,6 +84,8 @@ def main() -> None:
                 "source": "netlistlabel-overlay/ldo.annotated.sp",
                 "source_line": lineno,
             }
+            if match:
+                dev["match_group"] = match
             devices.append(dev)
             groups.setdefault(group, {"members": [], "matched": False})
             groups[group]["members"].append(name)
@@ -107,6 +114,7 @@ def main() -> None:
                 "group": group,
                 "nll_role": nll,
                 "match": match,
+                "terminals": ann_devices.get(name, {}).get("terminals", {}),
                 "review_status": review_status,
                 "source": "netlistlabel-overlay/ldo.annotated.sp",
                 "source_line": lineno,
@@ -127,6 +135,8 @@ def main() -> None:
                 },
                 "notes": f"folded resistor block; core area 0.35x{length:g} um; model={model}; value not in netlist",
             }
+            if match:
+                passive["match_group"] = match
             passives.append(passive)
             groups.setdefault(group, {"members": [], "matched": False})
             groups[group]["members"].append(name)
@@ -152,6 +162,7 @@ def main() -> None:
                 "group": group,
                 "nll_role": nll_role,
                 "match": match,
+                "terminals": ann_devices.get(name, {}).get("terminals", {}),
                 "review_status": "user_confirmed" if name == "XC3" else ("sampled_reviewed" if reviewed else "proposed_not_reviewed"),
                 "function": "vref_input_filter" if name == "XC3" else "decap",
                 "source": "netlistlabel-overlay/ldo.annotated.sp",
@@ -159,6 +170,8 @@ def main() -> None:
                 "array": {"style": "plain", "rows": m, "cols": 1, "dummy_cells": 0} if m > 1 else {"style": "plain", "rows": 1, "cols": 1, "dummy_cells": 0},
                 "notes": f"model={model}; value not in netlist",
             }
+            if match:
+                passive["match_group"] = match
             passives.append(passive)
             groups.setdefault(group, {"members": [], "matched": False})
             groups[group]["members"].append(name)
@@ -172,11 +185,14 @@ def main() -> None:
                 "type": "level_shifter",
                 "group": "CTRL_EN" if name == "x1" else "CTRL_SEL",
                 "ports": ports,
+                "terminals": ann_devices.get(name, {}).get("terminals", {}),
                 "footprint_um2": 25.0,
                 "ring_included": True,
                 "dnw": "DNW1",
                 "status": "estimated",
                 "review_status": "user_confirmed_placeholder",
+                "source": "netlistlabel-overlay/ldo.annotated.sp",
+                "source_line": lineno,
                 "notes": f"model={model}; 5x5 cell+ring placeholder from user, not LEF/GDS",
             }
             blackboxes.append(bb)
@@ -229,7 +245,7 @@ def main() -> None:
             d["sd_isolation"] = "separate_sd"
 
     data = {
-        "schema_version": "1.0",
+        "schema_version": "1.1",
         "module": "sky130_ldo_01v8",
         "units": "um",
         "source": {
@@ -242,9 +258,44 @@ def main() -> None:
             "overlay": "examples/sky130_ldo_01v8/netlistlabel-overlay/ldo.annotated.sp",
             "sha256": sha256(OVERLAY),
             "status": "PROPOSAL, NOT APPROVED",
-            "review": "sampled human review: 44 device + 6 net + 8 port; not global accuracy",
+            "review": (
+                f"sampled human review: {evaluated['devices']['evaluated']} device + "
+                f"{evaluated['nets']['evaluated']} net + {evaluated['ports']['evaluated']} port; "
+                "not global accuracy"
+            ),
             "netlistlabel_commit": "8cefac8",
+            "annotation": "examples/sky130_ldo_01v8/netlistlabel-overlay/annotation.json",
+            "annotation_sha256": sha256(ANNOTATION),
+            "eval": "examples/sky130_ldo_01v8/netlistlabel-overlay/eval/eval.json",
+            "eval_sha256": sha256(EVAL),
         },
+        "ports": [
+            {
+                "name": p["original_name"],
+                "direction": p["direction"],
+                "class": p["class"],
+                "interface": p.get("interface"),
+                "semantic_id": p.get("semantic_id"),
+            }
+            for p in annotation["ports"]
+        ],
+        "decision_refs": [
+            {
+                "id": "D-021",
+                "applies_to": "rules.ring_* / rules.pass_ring_*",
+                "note": "ring values are project heuristics, not SKY130 facts",
+            },
+            {
+                "id": "D-023",
+                "applies_to": "PMOS_1X0.5_BANK",
+                "note": "XM86/XM88 are real edge switches with separate S/D",
+            },
+            {
+                "id": "D-024",
+                "applies_to": "12 MOS banks, dummy/ring, PASS_XM61",
+                "note": "owner-confirmed bank matching and dummy/ring policy",
+            },
+        ],
         "devices": devices,
         "groups": group_objs,
         "passives": passives,
@@ -255,7 +306,6 @@ def main() -> None:
             "gate_pitch_extra_um": 0.36,
             "ring_gap_um": 0.8,
             "ring_width_um": 0.5,
-            "ring_gap_um": 0.8,
             "passive_ring_width_um": 1.0,
             "passive_ring_gap_um": 0.8,
             "pass_ring_width_um": 2.0,
@@ -297,10 +347,43 @@ def main() -> None:
             "calibration": "pending_multi_structure",
         },
         "unknowns": [
-            "exact DNW/well boundary polygons inside DNW1/DNW2",
-            "passive values and exact physical footprints beyond the specified placeholder blocks",
-            "x1/x2 actual LEF/GDS; 5x5 is a user-confirmed placeholder",
-            "VOUT/pass-device physical output placement",
+            {
+                "id": "U-001",
+                "description": "exact DNW/well boundary polygons inside DNW1/DNW2",
+                "owner": "analog+layout",
+                "blocking": False,
+                "verification": "A3/A4 geometry checked against pdk/sky130/facts.json",
+            },
+            {
+                "id": "U-002",
+                "description": "passive values and exact physical footprints beyond the specified placeholder blocks",
+                "owner": "analog+layout",
+                "blocking": False,
+                "verification": "A3 passive primitive review; values are absent from the source netlist",
+            },
+            {
+                "id": "U-003",
+                "description": "x1/x2 actual LEF/GDS; 5x5 is a user-confirmed placeholder",
+                "owner": "analog+layout",
+                "blocking": False,
+                "verification": "replace with LEF/GDS before A5 freeze",
+            },
+            {
+                "id": "U-004",
+                "description": "VOUT/pass-device physical output placement",
+                "owner": "analog+layout",
+                "blocking": False,
+                "verification": "A4 white-line placement review; output_outer is a soft priority",
+            },
+        ],
+        "review_resolution": [
+            {
+                "item": f"{q['kind']}:{q['name']}",
+                "status": "pending",
+                "basis": "",
+                "ref": "netlistlabel-overlay/annotation.json#review_queue",
+            }
+            for q in annotation.get("review_queue", [])
         ],
         "assumptions": [
             "W/L/nf/m come from the NetlistLabel overlay; R/C values are not in the netlist.",

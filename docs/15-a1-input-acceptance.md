@@ -283,7 +283,7 @@ packet 与验收记录放在同一目录，便于 owner 评审和版本化；早
 | 核心检查 | `a2l/a1.py` | 纯函数 `evaluate()`；解析 overlay、比对契约、生成报告 |
 | CLI | `tools/check_a1_input.py` | `--check` 复算并比对已提交产物；`--strict` 让 warning 也失败 |
 | lock schema | `schemas/input_lock.schema.json` | 源文件 / hash / 必选标记 |
-| 测试 | `tests/test_a1_input.py` | 42 个：真目标 + 19 个负例 + packet 转义 + 产物漂移检测 |
+| 测试 | `tests/test_a1_input.py` | 53 个：真目标 + 负例 + packet 转义 + 产物漂移检测 |
 
 ```bash
 python3 tools/check_a1_input.py            # 重写 lock/acceptance/packet
@@ -299,21 +299,31 @@ python3 tools/check_a1_input.py --accept --owner <name>   # owner 签字，A1.8
 - 预期计数是 A1 基线常量，输入有意变化时必须同时改 `docs/15` 与 `a2l/a1.py`；
 - 检查器只能判 `FAIL`/`rejected`；`accepted_for_geometry` 必须由 owner 用
   `--accept --owner` 写入，`signed_by` 记录 owner、日期、lock hash 与开放项；
-- 第一轮 9 条 warning 中，4 条是 §6.2 已登记的 non-blocking 状态
+- 第一轮 42 checks / 7 条 warning：4 条是 §6.2 已登记的 non-blocking 状态
   （overlay PROPOSAL、x1/x2 placeholder、passive draft、ports pending），
-  5 条是账本/规则分级/映射透明度的新发现；均不 blocking。
+  3 条是账本问题（review_queue 待决、单器件 bank 未标 singleton、rules 无逐条 grade）；
+  均不 blocking。
 - `--check` 会重渲染 packet 与 markdown 再比对，不只比 JSON；
   代码/模板改动导致的漂移也会失败。CI 有独立步骤。
 
-A 档补强（同日，36 checks）：检查器不再只验证“契约自洽”，还做四组交叉核对：
+A 档补强（同日，42 checks）：检查器不再只验证“契约自洽”，还做交叉核对：
 
 | 检查 | 内容 |
 | --- | --- |
 | `parse.raw_netlist` | 解析 `ldo.sp` 并与 overlay 比器件集合和 W/L/nf/m |
 | `parse.passive_devices` | 源里的非 MOS 器件必须落在 passives/blackboxes |
+| `parse.source_lines` | 每个实体的 `source_line` 必须指向含该名字的实例行 |
 | `coverage.semantics_source` | 契约的 role/group 必须等于 overlay |
+| `coverage.match_group` | overlay 的功能 match token 必须原样进入 `match_group` |
 | `coverage.banks` | 同名 bank 的成员集合必须等于 bank-specs（不只比键名） |
-| `coverage.bank_singleton` | 单器件 bank 必须在 bank-specs 显式标 singleton |
+| `ports.coverage` | 8 个模块端口必须进入契约，name/direction 一致 |
+| `source.annotation_hash` / `source.eval_hash` | `semantic_source` 里的 hash 必须等于锁定的 annotation/eval |
+| `review.queue` | 源 review_queue 的每一项都必须在 `review_resolution` 有结论 |
+| `ledger.decisions` | `decision_refs` 的 D-xxx 必须存在于 `DECISIONS.md` |
+
+契约随之升到 v1.1：新增 `ports`、`match_group`、passive/blackbox `terminals`、
+`decision_refs`、`review_resolution`，`unknowns` 必须是结构化对象。
+A1 lock 从 9 个源扩到 12 个（含 `annotation.json`、`eval/eval.json`、`provenance.json`）。
 
 ## 11. 首轮发现
 
@@ -331,6 +341,26 @@ A 档补强（同日，36 checks）：检查器不再只验证“契约自洽”
    heuristic 与 PDK 事实仍混在同一对象里（D-021）。
 5. `NMOS_3X9_BANK`、`PMOS_1X10_BANK` 是单器件 bank，但 bank-specs 没有
    `singleton` 标记；A1.3 要求显式。
+
+### Batch 1 收口（2026-12-03）
+
+已解决：
+
+- 8 个模块端口、16 个功能 match token、5 个 passive/2 个 blackbox 的
+  `terminals` 已进入契约，并由 overlay 交叉核对；
+- `unknowns` 改为 U-001–U-004 结构化对象（owner/blocking/verification）；
+- `decision_refs` 挂 D-021/D-023/D-024，checker 校验 D 号存在；
+- `review_queue` 的 7 项逐条进入 `review_resolution`（当前全部 `pending`）；
+- `annotation.json`、`eval/eval.json`、`provenance.json` 进入 A1 lock；
+- R/XC 行无法被 SPICE 解析的漏洞，用 `source_line` 校验补上。
+
+仍开放（进入 Batch 2 / A2）：
+
+- `review_resolution` 的 7 条结论；
+- 连接关系（33 nets、器件 d/g/s/b）是否进入契约；
+- 单器件 bank 的 `singleton` 标记（A2 结构）；
+- `rules` 逐条 grade（A2 或规则 owner）；
+- passive 值（XC1/XC3 的电容值未给出）。
 
 ## 12. 待确认
 

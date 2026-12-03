@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "module": "sky130_ldo_01v8",
   "units": "um",
   "source": {
@@ -13,8 +13,87 @@
     "sha256": "7a20f5fd0d72616d5da3a2622ca385fd22c948e22bec6bb7770a6b72ca5a7a9a",
     "status": "PROPOSAL, NOT APPROVED",
     "review": "sampled human review: 44 device + 6 net + 8 port; not global accuracy",
-    "netlistlabel_commit": "8cefac8"
+    "netlistlabel_commit": "8cefac8",
+    "annotation": "examples/sky130_ldo_01v8/netlistlabel-overlay/annotation.json",
+    "annotation_sha256": "ee4318eec46fed0ed75606e2083b66a41389e99f1f60fe646d0cf2d4a56773c3",
+    "eval": "examples/sky130_ldo_01v8/netlistlabel-overlay/eval/eval.json",
+    "eval_sha256": "9fd7ded1fd3b2de0d4428b2b500bf262b5e4974f0c34f6f60e810bf383d3d84b"
   },
+  "ports": [
+    {
+      "name": "AVDD",
+      "direction": "power",
+      "class": "power",
+      "interface": "power",
+      "semantic_id": "port:AVDD"
+    },
+    {
+      "name": "VOUT",
+      "direction": "output",
+      "class": "signal",
+      "interface": "analog_output",
+      "semantic_id": "port:VOUT"
+    },
+    {
+      "name": "AVSS",
+      "direction": "ground",
+      "class": "ground",
+      "interface": "ground",
+      "semantic_id": "port:AVSS"
+    },
+    {
+      "name": "ENA",
+      "direction": "input",
+      "class": "enable",
+      "interface": "digital_input",
+      "semantic_id": "port:ENA"
+    },
+    {
+      "name": "VREF_EXT",
+      "direction": "input",
+      "class": "reference",
+      "interface": "analog_reference",
+      "semantic_id": "port:VREF_EXT"
+    },
+    {
+      "name": "SEL_EXT",
+      "direction": "input",
+      "class": "select",
+      "interface": "digital_input",
+      "semantic_id": "port:SEL_EXT"
+    },
+    {
+      "name": "DVDD",
+      "direction": "power",
+      "class": "power",
+      "interface": "power",
+      "semantic_id": "port:DVDD"
+    },
+    {
+      "name": "DVSS",
+      "direction": "ground",
+      "class": "ground",
+      "interface": "ground",
+      "semantic_id": "port:DVSS"
+    }
+  ],
+  "decision_refs": [
+    {
+      "id": "D-021",
+      "applies_to": "rules.ring_* / rules.pass_ring_*",
+      "note": "ring values are project heuristics, not SKY130 facts"
+    },
+    {
+      "id": "D-023",
+      "applies_to": "PMOS_1X0.5_BANK",
+      "note": "XM86/XM88 are real edge switches with separate S/D"
+    },
+    {
+      "id": "D-024",
+      "applies_to": "12 MOS banks, dummy/ring, PASS_XM61",
+      "note": "owner-confirmed bank matching and dummy/ring policy"
+    }
+  ],
   "devices": [
     {
       "name": "XM46",
@@ -35,6 +114,7 @@
       "dnw": "DNW1",
       "source": "netlistlabel-overlay/ldo.annotated.sp",
       "source_line": 9,
+      "match_group": "LOAD_AMP",
       "bank": "PMOS_1X7_BANK",
       "array_role": "bank_active",
       "dummy_sides": 2,
@@ -60,6 +140,7 @@
       "dnw": "DNW1",
       "source": "netlistlabel-overlay/ldo.annotated.sp",
       "source_line": 10,
+      "match_group": "MIR_AMP_net2",
       "bank": "NMOS_1X7_BANK",
       "array_role": "bank_active",
       "dummy_sides": 2,
@@ -85,6 +166,7 @@
       "dnw": "DNW1",
       "source": "netlistlabel-overlay/ldo.annotated.sp",
       "source_line": 11,
+      "match_group": "DP_AMP",
       "bank": "NMOS_2X0.5_BANK",
       "array_role": "bank_active",
       "dummy_sides": 2,
@@ -110,6 +192,7 @@
       "dnw": "DNW1",
       "source": "netlistlabel-overlay/ldo.annotated.sp",
       "source_line": 12,
+      "match_group": "DP_AMP",
       "bank": "NMOS_2X0.5_BANK",
       "array_role": "bank_active",
       "dummy_sides": 2,
@@ -160,6 +243,7 @@
       "dnw": "DNW1",
       "source": "netlistlabel-overlay/ldo.annotated.sp",
       "source_line": 14,
+      "match_group": "MIR_AMP_net2",
       "bank": "NMOS_1X7_BANK",
       "array_role": "bank_active",
       "dummy_sides": 2,
@@ -185,6 +269,7 @@
       "dnw": "DNW1",
       "source": "netlistlabel-overlay/ldo.annotated.sp",
       "source_line": 15,
+      "match_group": "LOAD_AMP",
       "bank": "PMOS_1X7_BANK",
       "array_role": "bank_active",
       "dummy_sides": 2,
@@ -210,6 +295,7 @@
       "dnw": "DNW1",
       "source": "netlistlabel-overlay/ldo.annotated.sp",
       "source_line": 16,
+      "match_group": "CAS_AMP",
       "bank": "PMOS_1X0.5_BANK",
       "array_role": "bank_active",
       "dummy_sides": 0,
@@ -235,6 +321,7 @@
       "dnw": "DNW1",
       "source": "netlistlabel-overlay/ldo.annotated.sp",
       "source_line": 17,
+      "match_group": "CAS_AMP",
       "bank": "PMOS_1X0.5_BANK",
       "array_role": "bank_active",
       "dummy_sides": 0,
@@ -335,6 +422,7 @@
       "dnw": "DNW1",
       "source": "netlistlabel-overlay/ldo.annotated.sp",
       "source_line": 24,
+      "match_group": "MIR_BIAS_VBIAS_P",
       "bank": "PMOS_1X7_BANK",
       "array_role": "bank_active",
       "dummy_sides": 2,
@@ -360,6 +448,7 @@
       "dnw": "DNW1",
       "source": "netlistlabel-overlay/ldo.annotated.sp",
       "source_line": 25,
+      "match_group": "CAS_BIAS",
       "bank": "PMOS_1X0.5_BANK",
       "array_role": "bank_active",
       "dummy_sides": 0,
@@ -385,6 +474,7 @@
       "dnw": "DNW1",
       "source": "netlistlabel-overlay/ldo.annotated.sp",
       "source_line": 26,
+      "match_group": "MIR_BIAS_VBIAS_P",
       "bank": "PMOS_1X7_BANK",
       "array_role": "bank_active",
       "dummy_sides": 2,
@@ -410,6 +500,7 @@
       "dnw": "DNW1",
       "source": "netlistlabel-overlay/ldo.annotated.sp",
       "source_line": 27,
+      "match_group": "CAS_BIAS",
       "bank": "PMOS_1X0.5_BANK",
       "array_role": "bank_active",
       "dummy_sides": 0,
@@ -435,6 +526,7 @@
       "dnw": "DNW1",
       "source": "netlistlabel-overlay/ldo.annotated.sp",
       "source_line": 28,
+      "match_group": "MIR_BIAS_DEG",
       "bank": "NMOS_1X9_BANK",
       "array_role": "bank_active",
       "dummy_sides": 2,
@@ -460,6 +552,7 @@
       "dnw": "DNW1",
       "source": "netlistlabel-overlay/ldo.annotated.sp",
       "source_line": 29,
+      "match_group": "MIR_BIAS_DEG",
       "bank": "NMOS_1X9_BANK",
       "array_role": "bank_active",
       "dummy_sides": 2,
@@ -1238,6 +1331,10 @@
       "group": "FB",
       "nll_role": "feedback",
       "match": "FB_DIV",
+      "terminals": {
+        "p": "VM",
+        "n": "VOUT"
+      },
       "review_status": "sampled_reviewed",
       "source": "netlistlabel-overlay/ldo.annotated.sp",
       "source_line": 20,
@@ -1259,7 +1356,8 @@
         "columns": 2,
         "rows_per_column": 13
       },
-      "notes": "folded resistor block; core area 0.35x180 um; model=sky130_fd_pr__res_xhigh_po_0p35; value not in netlist"
+      "notes": "folded resistor block; core area 0.35x180 um; model=sky130_fd_pr__res_xhigh_po_0p35; value not in netlist",
+      "match_group": "FB_DIV"
     },
     {
       "name": "XR5",
@@ -1278,6 +1376,10 @@
       "group": "FB",
       "nll_role": "feedback",
       "match": "FB_DIV",
+      "terminals": {
+        "p": "AVSS",
+        "n": "VM"
+      },
       "review_status": "sampled_reviewed",
       "source": "netlistlabel-overlay/ldo.annotated.sp",
       "source_line": 21,
@@ -1299,7 +1401,8 @@
         "columns": 2,
         "rows_per_column": 25
       },
-      "notes": "folded resistor block; core area 0.35x360 um; model=sky130_fd_pr__res_xhigh_po_0p35; value not in netlist"
+      "notes": "folded resistor block; core area 0.35x360 um; model=sky130_fd_pr__res_xhigh_po_0p35; value not in netlist",
+      "match_group": "FB_DIV"
     },
     {
       "name": "XC1",
@@ -1318,6 +1421,10 @@
       "group": "PASSIVE",
       "nll_role": "decap",
       "match": null,
+      "terminals": {
+        "p": "VERR",
+        "n": "AVSS"
+      },
       "review_status": "sampled_reviewed",
       "function": "decap",
       "source": "netlistlabel-overlay/ldo.annotated.sp",
@@ -1347,6 +1454,10 @@
       "group": "PASSIVE",
       "nll_role": "decap",
       "match": null,
+      "terminals": {
+        "p": "VREF",
+        "n": "AVSS"
+      },
       "review_status": "user_confirmed",
       "function": "vref_input_filter",
       "source": "netlistlabel-overlay/ldo.annotated.sp",
@@ -1376,6 +1487,10 @@
       "group": "BIAS",
       "nll_role": "degeneration",
       "match": null,
+      "terminals": {
+        "p": "AVSS",
+        "n": "net5"
+      },
       "review_status": "user_confirmed",
       "source": "netlistlabel-overlay/ldo.annotated.sp",
       "source_line": 42,
@@ -1414,11 +1529,22 @@
         "AVDD",
         "ena_3v3"
       ],
+      "terminals": {
+        "p0": "ENA",
+        "p1": "DVDD",
+        "p2": "DVSS",
+        "p3": "DVSS",
+        "p4": "AVDD",
+        "p5": "AVDD",
+        "p6": "ena_3v3"
+      },
       "footprint_um2": 25.0,
       "ring_included": true,
       "dnw": "DNW1",
       "status": "estimated",
       "review_status": "user_confirmed_placeholder",
+      "source": "netlistlabel-overlay/ldo.annotated.sp",
+      "source_line": 55,
       "notes": "model=sky130_fd_sc_hvl__lsbuflv2hv_1; 5x5 cell+ring placeholder from user, not LEF/GDS"
     },
     {
@@ -1434,11 +1560,22 @@
         "AVDD",
         "sel_ext_3v3"
       ],
+      "terminals": {
+        "p0": "SEL_EXT",
+        "p1": "DVDD",
+        "p2": "DVSS",
+        "p3": "DVSS",
+        "p4": "AVDD",
+        "p5": "AVDD",
+        "p6": "sel_ext_3v3"
+      },
       "footprint_um2": 25.0,
       "ring_included": true,
       "dnw": "DNW1",
       "status": "estimated",
       "review_status": "user_confirmed_placeholder",
+      "source": "netlistlabel-overlay/ldo.annotated.sp",
+      "source_line": 56,
       "notes": "model=sky130_fd_sc_hvl__lsbuflv2hv_1; 5x5 cell+ring placeholder from user, not LEF/GDS"
     }
   ],
@@ -1501,10 +1638,78 @@
     "calibration": "pending_multi_structure"
   },
   "unknowns": [
-    "exact DNW/well boundary polygons inside DNW1/DNW2",
-    "passive values and exact physical footprints beyond the specified placeholder blocks",
-    "x1/x2 actual LEF/GDS; 5x5 is a user-confirmed placeholder",
-    "VOUT/pass-device physical output placement"
+    {
+      "id": "U-001",
+      "description": "exact DNW/well boundary polygons inside DNW1/DNW2",
+      "owner": "analog+layout",
+      "blocking": false,
+      "verification": "A3/A4 geometry checked against pdk/sky130/facts.json"
+    },
+    {
+      "id": "U-002",
+      "description": "passive values and exact physical footprints beyond the specified placeholder blocks",
+      "owner": "analog+layout",
+      "blocking": false,
+      "verification": "A3 passive primitive review; values are absent from the source netlist"
+    },
+    {
+      "id": "U-003",
+      "description": "x1/x2 actual LEF/GDS; 5x5 is a user-confirmed placeholder",
+      "owner": "analog+layout",
+      "blocking": false,
+      "verification": "replace with LEF/GDS before A5 freeze"
+    },
+    {
+      "id": "U-004",
+      "description": "VOUT/pass-device physical output placement",
+      "owner": "analog+layout",
+      "blocking": false,
+      "verification": "A4 white-line placement review; output_outer is a soft priority"
+    }
+  ],
+  "review_resolution": [
+    {
+      "item": "device:XM60",
+      "status": "pending",
+      "basis": "",
+      "ref": "netlistlabel-overlay/annotation.json#review_queue"
+    },
+    {
+      "item": "device:XC1",
+      "status": "pending",
+      "basis": "",
+      "ref": "netlistlabel-overlay/annotation.json#review_queue"
+    },
+    {
+      "item": "device:XM70",
+      "status": "pending",
+      "basis": "",
+      "ref": "netlistlabel-overlay/annotation.json#review_queue"
+    },
+    {
+      "item": "device:XC3",
+      "status": "pending",
+      "basis": "",
+      "ref": "netlistlabel-overlay/annotation.json#review_queue"
+    },
+    {
+      "item": "device:XM79",
+      "status": "pending",
+      "basis": "",
+      "ref": "netlistlabel-overlay/annotation.json#review_queue"
+    },
+    {
+      "item": "device:XM82",
+      "status": "pending",
+      "basis": "",
+      "ref": "netlistlabel-overlay/annotation.json#review_queue"
+    },
+    {
+      "item": "net:VERR",
+      "status": "pending",
+      "basis": "",
+      "ref": "netlistlabel-overlay/annotation.json#review_queue"
+    }
   ],
   "assumptions": [
     "W/L/nf/m come from the NetlistLabel overlay; R/C values are not in the netlist.",

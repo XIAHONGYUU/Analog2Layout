@@ -23,12 +23,36 @@
       "sha256": "7a20f5fd0d72616d5da3a2622ca385fd22c948e22bec6bb7770a6b72ca5a7a9a"
     },
     {
+      "id": "annotation",
+      "path": "examples/sky130_ldo_01v8/netlistlabel-overlay/annotation.json",
+      "role": "machine-readable overlay",
+      "required": true,
+      "exists": true,
+      "sha256": "ee4318eec46fed0ed75606e2083b66a41389e99f1f60fe646d0cf2d4a56773c3"
+    },
+    {
+      "id": "overlay_eval",
+      "path": "examples/sky130_ldo_01v8/netlistlabel-overlay/eval/eval.json",
+      "role": "sampled review evaluation",
+      "required": true,
+      "exists": true,
+      "sha256": "9fd7ded1fd3b2de0d4428b2b500bf262b5e4974f0c34f6f60e810bf383d3d84b"
+    },
+    {
+      "id": "overlay_provenance",
+      "path": "examples/sky130_ldo_01v8/netlistlabel-overlay/provenance.json",
+      "role": "overlay provenance",
+      "required": false,
+      "exists": true,
+      "sha256": "a389fb20f7962a298e5ac0f34a45c85fc3bb9860e2de1a790ee97bee2099d665"
+    },
+    {
       "id": "white_line_input",
       "path": "examples/sky130_ldo_01v8/white-line-input.json",
       "role": "geometry/constraint contract",
       "required": true,
       "exists": true,
-      "sha256": "9f38b770c0c7fa035613bd6970ee258a5e1a2c39d2c15b1a0de61cb73afb414c"
+      "sha256": "fa5ece5fe252b098d994c308b81987b8c7157f27a8d409df3f70ad726d86164a"
     },
     {
       "id": "bank_specs",
@@ -76,7 +100,7 @@
       "role": "input contract schema",
       "required": true,
       "exists": true,
-      "sha256": "0d6685b06053f9a2aedb43a565927ad1e1257cf75d1ae4a2aa8f08d6f27cb65d"
+      "sha256": "860bc55e1a1ca89a87a413e17eed505bb8dc9959cd807a49b71953739cc224f5"
     }
   ],
   "notes": "A1 source lock; hashes are recomputed by tools/check_a1_input.py --check."

@@ -42,13 +42,22 @@ COLORS = {
     "PASSIVE": "#7c3aed", "OUT_DRV": "#be185d", "PASS": "#be185d",
 }
 WELL_COLORS = {"NW": "#1d4ed8", "PW": "#64748b", "-": "#64748b"}
-PASSIVE_TERMINALS = {
-    "XR4": {"a": "VM", "b": "VOUT", "body": "AVSS"},
-    "XR5": {"a": "AVSS", "b": "VM", "body": "AVSS"},
-    "XR6": {"a": "AVSS", "b": "net5", "body": "AVSS"},
-    "XC1": {"a": "VERR", "b": "AVSS"},
-    "XC3": {"a": "VREF", "b": "AVSS"},
-}
+# Resistor body ties are a drawing heuristic, not source data; the terminal
+# nets themselves come from white-line-input.json (`terminals: {p, n}`).
+PASSIVE_BODY = {"XR4": "AVSS", "XR5": "AVSS", "XR6": "AVSS"}
+
+
+def passive_terminals(passive):
+    terms = passive.get("terminals") or {}
+    out = {}
+    if "p" in terms:
+        out["a"] = terms["p"]
+    if "n" in terms:
+        out["b"] = terms["n"]
+    body = PASSIVE_BODY.get(passive.get("name"))
+    if body:
+        out["body"] = body
+    return out
 
 def cell(d):
     return d["L_um"] + PITCH, d["W_um"] + 0.60
@@ -366,7 +375,7 @@ def main():
         "passive_blocks":[
             {"name":b["name"],"group":b["group"],"x":b["x"],"y":b["y"],
              "w":b["w"],"h":b["h"],"core":b["core"],"ring":True,
-             "terminals":PASSIVE_TERMINALS.get(b["name"],{})}
+             "terminals":passive_terminals(b["data"])}
             for b in passive_blocks
         ],
         "blackboxes":[
@@ -500,7 +509,7 @@ def main():
         rect(x,y,w,h,fill="#d1fae5",stroke=col,sw=.8)
         rect(x+PASSIVE_RING_W,y+PASSIVE_RING_W,w-2*PASSIVE_RING_W,h-2*PASSIVE_RING_W,fill="#f8fafc",stroke="#64748b",sw=.4)
         cw,ch=b["core"]; cx=x+PASSIVE_RING_W+PASSIVE_RING_GAP; cy=y+PASSIVE_RING_W+PASSIVE_RING_GAP
-        term=PASSIVE_TERMINALS.get(p["name"],{})
+        term=passive_terminals(p)
         if p["name"].startswith("XR"):
             arr=p.get("array",{}); rows=arr.get("rows",1); cols=arr.get("cols",1)
             active=arr.get("active_cells",rows*cols); dummy=arr.get("dummy_cells",0)

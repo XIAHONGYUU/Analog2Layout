@@ -51,18 +51,22 @@ A0–A5 暂定；review packet 用 HTML；检查文档可进入公开仓库。
   - 未改 white-line 坐标、未改 bank/rule 数值、未新增依赖或 CLI。
 - 2026-12-03 推送 `5a5edf9`（placement 一等化）到 origin/main。
 - 2026-12-03 实现 A1 v0.2：`a2l/a1.py` + `tools/check_a1_input.py` +
-  `schemas/input_lock.schema.json` + `tests/test_a1_input.py`（42 tests）。
-  - LDO 首轮：**CONDITIONAL_PASS**，36 checks，0 blocking / 9 warning；
+  `schemas/input_lock.schema.json` + `tests/test_a1_input.py`（53 tests）。
+  - LDO 首轮：**CONDITIONAL_PASS**，42 checks，0 blocking / 7 warning；
     `input_status=pending_owner_acceptance`，owner 尚未签字；
   - A 档补强：raw↔overlay、非 MOS 器件、role/group 源一致性、bank 成员集合、
     单器件 bank 五项交叉核对；`--check` 现在重渲染 packet/markdown，
     packet 渲染签字人与状态表；CI 增加 A1 步骤；
+  - Batch 1 收口：契约升 v1.1，新增 `ports`（8）、`match_group`（16）、
+    passive/blackbox `terminals`、`decision_refs`、`review_resolution`，
+    `unknowns` 结构化；lock 扩展到 12 个源（含 annotation/eval/provenance）；
+    `source_line` 校验补上 R/XC 不可解析的漏洞；
   - 9 条 warning：4 条是 docs/15 §6.2 已登记的 non-blocking 状态，5 条是
     账本结构/规则分级/映射透明度的新发现（见"待解决"）；均不 blocking；
   - `--check` 已纳入 AGENTS.md 验证清单；`--strict` 当前按设计失败。
 - 2026-12-03 对账：`examples/classa_opamp/classa_opamp.sp` 纳入 Git 并在该目录
   README 引用；4 张过期/重复版本 PNG 移到 `out/legacy-white-line-previews/`（未删除）。
-- 本轮发布检查：148 个 unittest 通过；`verify_ldo.py --rebuild` PASS；
+- 本轮发布检查：159 个 unittest 通过；`verify_ldo.py --rebuild` PASS；
   `build_placement.py --check` PASS；`check_a1_input.py --check` PASS。
 
 ## 仍生效的项目事实与边界
@@ -88,9 +92,8 @@ A0–A5 暂定；review packet 用 HTML；检查文档可进入公开仓库。
 
 ## 下一步
 
-1. owner 审阅 A1 packet 并签字，或先处理 3 条账本发现：
-   `match=` 存的是 bank key（功能 match 只在 overlay）、`NMOS_5X0.5_BANK`/`PASS_XM61`
-   两个键名、`unknowns` 无可追踪的 U-id/owner/blocking。
+1. 先做 Batch 2 决策（见 `examples/sky130_ldo_01v8/a1-batch2-decisions.md`）：
+   连接关系策略、7 条 review_queue 结论、passive 值是否阻塞；然后重跑 A1 并由 owner 签字。
 2. 确定 canonical primitive 常量（`bank-specs` 与 `bank-library` 的 SD/SP/EXT/dummy
    口径），重生成 bank-library 使 11 条 `P030` 归零。
 3. 由 owner 决定 `group_gap_um` 语义（仅同行，还是所有相邻对象）；据此更新
@@ -104,8 +107,9 @@ A0–A5 暂定；review packet 用 HTML；检查文档可进入公开仓库。
 - A1 的追溯适用：docs/15 规定几何生成器在 A1 通过前不得运行，但既有 white-line
   基线早于 A1，且 `verify_ldo --rebuild` 会用同一生成器复算哈希。需要 owner 明确
   "既有基线 grandfather、只拦新增/改版几何"，或暂停重建。当前验证清单按前者执行。
-- A1 新发现：契约 `match=` 与功能 match group 混用；两套 bank 键名；unknowns 账本
-  仍是散文；两个单器件 bank 未标 singleton。
+- A1 仍开放：7 条 `review_resolution` 全部 pending；两套 bank 键名
+  （`NMOS_5X0.5_BANK` / `PASS_XM61`）；两个单器件 bank 未标 singleton；
+  33 条 net 与器件 d/g/s/b 仍未进入契约；passive 值未知；rules 无逐条 grade。
 - A1 B 档遗留（需 owner 定策略）：waiver 机制、A1.8 registry 落点、lock 版本号、
   `unknowns` 结构化（当前 schema 只允许 string，与 A1.4 冲突）。
 - canonical 几何冲突：11 个 bank 在两个来源中尺寸不同，装配前必须统一。

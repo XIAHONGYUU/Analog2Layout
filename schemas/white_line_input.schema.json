@@ -17,7 +17,10 @@
   ],
   "properties": {
     "schema_version": {
-      "const": "1.0"
+      "enum": [
+        "1.0",
+        "1.1"
+      ]
     },
     "module": {
       "type": "string",
@@ -119,6 +122,18 @@
             }
           },
           "notes": {
+            "type": "string"
+          },
+          "match_group": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Functional match group from the overlay; `match` stays the layout bank."
+          },
+          "bank": {
+            "type": "string",
+            "minLength": 1
+          },
+          "dnw": {
             "type": "string"
           }
         },
@@ -274,6 +289,13 @@
           },
           "notes": {
             "type": "string"
+          },
+          "terminals": {
+            "type": "object",
+            "description": "Terminal net map (p/n) from the semantic overlay.",
+            "additionalProperties": {
+              "type": "string"
+            }
           }
         },
         "additionalProperties": true
@@ -453,7 +475,44 @@
     "unknowns": {
       "type": "array",
       "items": {
-        "type": "string"
+        "oneOf": [
+          {
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "type": "object",
+            "required": [
+              "id",
+              "description",
+              "owner",
+              "blocking",
+              "verification"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 4
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1
+              },
+              "owner": {
+                "type": "string",
+                "minLength": 1
+              },
+              "blocking": {
+                "type": "boolean"
+              },
+              "verification": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "additionalProperties": true
+          }
+        ]
       }
     },
     "assumptions": {
@@ -511,6 +570,13 @@
           },
           "notes": {
             "type": "string"
+          },
+          "terminals": {
+            "type": "object",
+            "description": "Terminal net map (p0..pN) from the semantic overlay.",
+            "additionalProperties": {
+              "type": "string"
+            }
           }
         },
         "additionalProperties": true
@@ -532,6 +598,65 @@
         "review": {
           "type": "string"
         }
+      }
+    },
+    "ports": {
+      "type": "array",
+      "description": "Module-level ports carried from the semantic overlay (added in 1.1).",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "direction",
+          "class"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "direction": {
+            "type": "string",
+            "minLength": 1
+          },
+          "class": {
+            "type": "string",
+            "minLength": 1
+          },
+          "interface": {
+            "type": "string"
+          },
+          "semantic_id": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "decision_refs": {
+      "type": "array",
+      "description": "D-xxx references for non-fact choices made in this contract (A1.4).",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "applies_to",
+          "note"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 4
+          },
+          "applies_to": {
+            "type": "string",
+            "minLength": 1
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
       }
     }
   },

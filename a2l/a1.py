@@ -44,6 +44,9 @@ EXPECTED_COUNTS = {
 SOURCE_FILES = (
     ("netlist", "ldo.sp", "raw SKY130 netlist", True),
     ("overlay", "netlistlabel-overlay/ldo.annotated.sp", "semantic overlay", True),
+    ("annotation", "netlistlabel-overlay/annotation.json", "machine-readable overlay", True),
+    ("overlay_eval", "netlistlabel-overlay/eval/eval.json", "sampled review evaluation", True),
+    ("overlay_provenance", "netlistlabel-overlay/provenance.json", "overlay provenance", False),
     ("white_line_input", "white-line-input.json", "geometry/constraint contract", True),
     ("bank_specs", "bank-specs.json", "bank map contract", True),
     ("bank_library", "banks/bank-library.json", "bank drawing geometry", False),
@@ -137,6 +140,15 @@ def _validate(value: Any, schema: Any, path: str, errors: list[str]) -> None:
     if expected_type and not _type_ok(value, expected_type):
         errors.append(f"{path}: expected {expected_type}, got {type(value).__name__}")
         return
+    if "oneOf" in schema:
+        matches = 0
+        for branch in schema["oneOf"]:
+            branch_errors: list[str] = []
+            _validate(value, branch, path, branch_errors)
+            if not branch_errors:
+                matches += 1
+        if matches != 1:
+            errors.append(f"{path}: matches {matches} oneOf branches (expected 1)")
     if "const" in schema and value != schema["const"]:
         errors.append(f"{path}: expected const {schema['const']!r}")
     if "enum" in schema and value not in schema["enum"]:
@@ -320,6 +332,11 @@ class A1Context:
     schema: dict[str, Any] | None = None
     netlist: Netlist | None = None
     raw_netlist: Netlist | None = None
+    annotation: dict[str, Any] | None = None
+    eval_report: dict[str, Any] | None = None
+    annotation_sha256: str = ""
+    eval_sha256: str = ""
+    overlay_lines: tuple[str, ...] = ()
 
 
 def _device_refs(data: dict[str, Any]) -> set[str]:
@@ -399,6 +416,17 @@ def evaluate(
         f"vs overlay {ctx.overlay_sha256[:16]}…",
         blocking=True,
     )
+    semantic = data.get("semantic_source") or {}
+    for check_id, declared, computed, label in (
+        ("source.annotation_hash", semantic.get("annotation_sha256"), ctx.annotation_sha256, "annotation.json"),
+        ("source.eval_hash", semantic.get("eval_sha256"), ctx.eval_sha256, "eval/eval.json"),
+    ):
+        add(
+            check_id,
+            "PASS" if declared and declared == computed else "FAIL",
+            f"contract {str(declared)[:16]}… vs {label} {computed[:16]}…",
+            blocking=True,
+        )
 
     # -- A1.2 parse / structure -----------------------------------------
     if ctx.schema is None:
@@ -501,6 +529,24 @@ def evaluate(
         f"{len(names)} MOS in contract, {len(overlay)} in overlay"
         if not missing_in_overlay and not extra_in_overlay
         else f"only in contract: {missing_in_overlay[:6]}; only in overlay: {extra_in_overlay[:6]}",
+        blocking=True,
+    )
+
+    stale_lines = []
+    for obj in devices + passives + blackboxes:
+        line_no = obj.get("source_line")
+        if not isinstance(line_no, int) or not (1 <= line_no <= len(ctx.overlay_lines)):
+            stale_lines.append(f"{obj.get('name')}: line {line_no!r}")
+            continue
+        first = ctx.overlay_lines[line_no - 1].split()
+        if not first or first[0] != obj.get("name"):
+            stale_lines.append(f"{obj.get('name')}: line {line_no} starts with {first[:1]}")
+    add(
+        "parse.source_lines",
+        "PASS" if not stale_lines else "FAIL",
+        f"{len(devices) + len(passives) + len(blackboxes)} source_line refs point at their instance"
+        if not stale_lines
+        else f"stale/incorrect: {', '.join(stale_lines[:5])}",
         blocking=True,
     )
 
@@ -623,6 +669,46 @@ def evaluate(
         blocking=True,
     )
 
+    annotation_devices = (
+        {d["name"]: d for d in (ctx.annotation or {}).get("devices", [])}
+        if ctx.annotation
+        else {}
+    )
+    source_matches = {
+        name: device.get("match")
+        for name, device in annotation_devices.items()
+        if device.get("match")
+    }
+    contract_matches = {
+        obj["name"]: obj.get("match_group")
+        for obj in devices + passives + blackboxes
+        if obj.get("match_group")
+    }
+    lost = sorted(set(source_matches) - set(contract_matches))
+    changed = sorted(
+        name
+        for name in set(source_matches) & set(contract_matches)
+        if source_matches[name] != contract_matches[name]
+    )
+    add(
+        "coverage.match_group",
+        "PASS" if not lost and not changed else "FAIL",
+        f"all {len(source_matches)} functional match groups carried as match_group"
+        if not lost and not changed
+        else f"lost: {lost[:6]}; changed: {changed[:6]}",
+        blocking=True,
+    )
+    bank_mismatch = sorted(
+        d["name"] for d in devices if d.get("match") and d.get("bank") and d["match"] != d["bank"]
+    )
+    add(
+        "semantics.match_is_bank",
+        "PASS" if not bank_mismatch else "WARN",
+        "contract match= mirrors the layout bank"
+        if not bank_mismatch
+        else f"match= differs from bank for {len(bank_mismatch)} devices",
+    )
+
     no_bank = sorted(d.get("name", "?") for d in devices if not d.get("bank"))
     spec_banks = (ctx.bank_specs or {}).get("banks", {}) if ctx.bank_specs else {}
     spec_members = {
@@ -675,6 +761,26 @@ def evaluate(
         )
     if unused:
         add("coverage.banks_unused", "WARN", f"bank-specs has unmatched keys: {', '.join(unused)}")
+
+    ann_ports = (ctx.annotation or {}).get("ports", []) if ctx.annotation else []
+    contract_ports = data.get("ports") or []
+    ann_by_name = {p.get("original_name"): p for p in ann_ports}
+    con_by_name = {p.get("name"): p for p in contract_ports}
+    port_missing = sorted(set(ann_by_name) - set(con_by_name))
+    port_extra = sorted(set(con_by_name) - set(ann_by_name))
+    port_direction = sorted(
+        name
+        for name in set(ann_by_name) & set(con_by_name)
+        if ann_by_name[name].get("direction") != con_by_name[name].get("direction")
+    )
+    add(
+        "ports.coverage",
+        "PASS" if not port_missing and not port_extra and not port_direction else "FAIL",
+        f"{len(ann_ports)} module ports carried with matching direction"
+        if not port_missing and not port_extra and not port_direction
+        else f"missing: {port_missing}; extra: {port_extra}; direction: {port_direction}",
+        blocking=True,
+    )
 
     matched_without_group = sorted(
         d.get("name", "?") for d in devices if d.get("matched") and not d.get("match")
@@ -789,17 +895,24 @@ def evaluate(
     # -- A1.4 ledger ------------------------------------------------------
     unknowns = list(data.get("unknowns") or [])
     assumptions = list(data.get("assumptions") or [])
+    prose = [u for u in unknowns if isinstance(u, str)]
+    structured = [u for u in unknowns if isinstance(u, dict)]
+    malformed = [
+        u
+        for u in structured
+        if not u.get("id") or not u.get("owner") or not u.get("verification")
+    ]
     if not unknowns:
         add("ledger.unknowns", "FAIL", "unknowns ledger is empty", blocking=True)
-    elif all(isinstance(u, str) for u in unknowns):
+    elif prose or malformed or len(structured) != len(unknowns):
         add(
             "ledger.unknowns",
             "WARN",
-            f"{len(unknowns)} prose unknowns without U-id/owner/blocking; "
-            "A1.4 asks for structured entries",
+            f"{len(prose)} prose / {len(malformed)} malformed entries; "
+            "A1.4 asks for U-id + owner + blocking + verification",
         )
     else:
-        add("ledger.unknowns", "PASS", f"{len(unknowns)} structured unknowns")
+        add("ledger.unknowns", "PASS", f"{len(structured)} structured unknowns")
     unstructured_blocking = [
         u for u in unknowns if isinstance(u, dict) and u.get("blocking") and not u.get("verification")
     ]
@@ -815,17 +928,66 @@ def evaluate(
         "PASS" if assumptions else "WARN",
         f"{len(assumptions)} assumptions recorded" if assumptions else "no assumptions recorded",
     )
-    serialized = json.dumps(data, ensure_ascii=False)
-    decisions = sorted(set(re.findall(r"D-\d{3}", serialized)))
-    if decisions:
-        add("ledger.decisions", "PASS", f"contract references {', '.join(decisions)}")
-    else:
+    decision_refs = [
+        ref for ref in (data.get("decision_refs") or []) if isinstance(ref, dict) and ref.get("id")
+    ]
+    ledger_ids = set()
+    root = Path(__file__).resolve().parents[1]
+    decisions_file = root / "DECISIONS.md"
+    if decisions_file.is_file():
+        ledger_ids = set(re.findall(r"^## (D-\d{3})", decisions_file.read_text(encoding="utf-8"), re.M))
+    referenced = [ref["id"] for ref in decision_refs]
+    unknown_refs = sorted(set(referenced) - ledger_ids) if ledger_ids else []
+    if not referenced:
         add(
             "ledger.decisions",
             "WARN",
             "contract references no D-xxx decision; generator choices are not traceable "
             "(docs/15 §A1.4)",
         )
+    elif unknown_refs:
+        add(
+            "ledger.decisions",
+            "FAIL",
+            f"decision_refs point at ids missing from DECISIONS.md: {', '.join(unknown_refs)}",
+            blocking=True,
+        )
+    else:
+        add(
+            "ledger.decisions",
+            "PASS",
+            f"{len(referenced)} decision refs resolved: {', '.join(sorted(set(referenced)))}",
+        )
+
+    # -- source review queue ----------------------------------------------
+    queue = (ctx.annotation or {}).get("review_queue", []) if ctx.annotation else []
+    resolution = {
+        entry.get("item"): entry
+        for entry in (data.get("review_resolution") or [])
+        if isinstance(entry, dict)
+    }
+    queue_missing = [f"{q.get('kind')}:{q.get('name')}" for q in queue if f"{q.get('kind')}:{q.get('name')}" not in resolution]
+    pending = [
+        item
+        for item, entry in resolution.items()
+        if entry.get("status") in {"pending", "", None}
+    ]
+    if queue_missing:
+        add(
+            "review.queue",
+            "FAIL",
+            f"source review items with no resolution entry: {', '.join(queue_missing[:6])}",
+            blocking=True,
+        )
+    elif pending:
+        add(
+            "review.queue",
+            "WARN",
+            f"{len(pending)}/{len(resolution)} source review items still pending: "
+            f"{', '.join(sorted(pending)[:6])}",
+        )
+    else:
+        add("review.queue", "PASS", f"all {len(resolution)} source review items resolved")
 
     # -- rules ------------------------------------------------------------
     rule_problems = [k for k in ("source", "source_version") if not rules.get(k)]
@@ -892,27 +1054,6 @@ def evaluate(
             f"ports pending for {len(pending_ports)}/{len(spec_banks)} banks; "
             "deferred explicitly, blocking for routing (not A1)",
         )
-
-    # -- match/bank mapping transparency ----------------------------------
-    overlay_matches = {
-        name: (device.match or "") for name, device in overlay.items() if device.match
-    }
-    bank_matches = {
-        d["name"]: (d.get("match") or "") for d in devices if d.get("match")
-    }
-    if overlay_matches:
-        differing = sorted(n for n in overlay_matches if bank_matches.get(n) != overlay_matches[n])
-        added = sorted(n for n in bank_matches if not overlay_matches.get(n))
-        if differing or added:
-            add(
-                "semantics.match_mapping",
-                "WARN",
-                f"contract match= carries bank keys: {len(differing)} differ from the overlay "
-                f"and {len(added)} are added where the overlay has no match; the functional "
-                "match groups live only in the overlay (bank map is in bank-specs.json)",
-            )
-        else:
-            add("semantics.match_mapping", "PASS", "contract match= equals the overlay match groups")
 
     status_counts = {
         "mos": _bucket_counts(devices),
@@ -992,6 +1133,8 @@ def load_target(
     netlist = parse_file(overlay_path) if overlay_path.is_file() else None
     raw_path = target / "ldo.sp"
     raw_netlist = parse_file(raw_path) if raw_path.is_file() else None
+    annotation_path = target / "netlistlabel-overlay/annotation.json"
+    eval_path = target / "netlistlabel-overlay/eval/eval.json"
     lock = build_input_lock(target, root=repo, owner=owner, date=date)
     ctx = A1Context(
         target=_repo_relative(target, repo),
@@ -1003,6 +1146,17 @@ def load_target(
         schema=json.loads(schema_path.read_text(encoding="utf-8")) if schema_path.is_file() else None,
         netlist=netlist,
         raw_netlist=raw_netlist,
+        annotation=json.loads(annotation_path.read_text(encoding="utf-8"))
+        if annotation_path.is_file()
+        else None,
+        eval_report=json.loads(eval_path.read_text(encoding="utf-8"))
+        if eval_path.is_file()
+        else None,
+        annotation_sha256=sha256_file(annotation_path) if annotation_path.is_file() else "",
+        eval_sha256=sha256_file(eval_path) if eval_path.is_file() else "",
+        overlay_lines=tuple(overlay_path.read_text(encoding="utf-8").splitlines())
+        if overlay_path.is_file()
+        else (),
     )
     return data, ctx
 

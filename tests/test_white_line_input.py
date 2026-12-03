@@ -23,7 +23,7 @@ class WhiteLineGoldenCaseTest(unittest.TestCase):
 
     def test_schema_is_json(self):
         self.assertEqual(self.schema["$schema"], "https://json-schema.org/draft/2020-12/schema")
-        self.assertEqual(self.schema["properties"]["schema_version"]["const"], "1.0")
+        self.assertIn("1.0", self.schema["properties"]["schema_version"]["enum"])
 
     def test_input_has_required_top_level_contract(self):
         for key in ("schema_version", "module", "units", "devices", "groups",

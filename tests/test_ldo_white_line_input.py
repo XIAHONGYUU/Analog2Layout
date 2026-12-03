@@ -43,7 +43,7 @@ class LdoWhiteLineInputTest(unittest.TestCase):
         self.assertEqual(status["XC3"], "user_confirmed")
         self.assertEqual(status["XR6"], "user_confirmed")
         self.assertEqual(status["XR4"], "sampled_reviewed")
-        self.assertTrue(any("DNW" in u for u in self.data["unknowns"]))
+        self.assertTrue(any("DNW" in u["description"] for u in self.data["unknowns"]))
         self.assertEqual(self.data["constraints"]["output_outer_priority"], "soft")
 
     def test_resistors_are_true_segment_folded_with_dummy(self):

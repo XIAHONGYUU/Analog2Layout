@@ -23,13 +23,25 @@
       "id": "source.lock",
       "status": "PASS",
       "blocking": true,
-      "evidence": "6 required sources locked"
+      "evidence": "8 required sources locked"
     },
     {
       "id": "source.overlay_hash",
       "status": "PASS",
       "blocking": true,
       "evidence": "contract 7a20f5fd0d72616d… vs overlay 7a20f5fd0d72616d…"
+    },
+    {
+      "id": "source.annotation_hash",
+      "status": "PASS",
+      "blocking": true,
+      "evidence": "contract ee4318eec46fed0e… vs annotation.json ee4318eec46fed0e…"
+    },
+    {
+      "id": "source.eval_hash",
+      "status": "PASS",
+      "blocking": true,
+      "evidence": "contract 9fd7ded1fd3b2de0… vs eval/eval.json 9fd7ded1fd3b2de0…"
     },
     {
       "id": "input.schema",
@@ -80,6 +92,12 @@
       "evidence": "41 MOS in contract, 41 in overlay"
     },
     {
+      "id": "parse.source_lines",
+      "status": "PASS",
+      "blocking": true,
+      "evidence": "48 source_line refs point at their instance"
+    },
+    {
       "id": "parse.raw_netlist",
       "status": "PASS",
       "blocking": true,
@@ -116,10 +134,28 @@
       "evidence": "contract role/group equal the overlay"
     },
     {
+      "id": "coverage.match_group",
+      "status": "PASS",
+      "blocking": true,
+      "evidence": "all 16 functional match groups carried as match_group"
+    },
+    {
+      "id": "semantics.match_is_bank",
+      "status": "PASS",
+      "blocking": false,
+      "evidence": "contract match= mirrors the layout bank"
+    },
+    {
       "id": "coverage.banks",
       "status": "PASS",
       "blocking": true,
       "evidence": "12 banks, all mapped to bank-specs; aliases: NMOS_5X0.5_BANK → PASS_XM61"
+    },
+    {
+      "id": "ports.coverage",
+      "status": "PASS",
+      "blocking": true,
+      "evidence": "8 module ports carried with matching direction"
     },
     {
       "id": "coverage.match",
@@ -177,9 +213,9 @@
     },
     {
       "id": "ledger.unknowns",
-      "status": "WARN",
+      "status": "PASS",
       "blocking": false,
-      "evidence": "4 prose unknowns without U-id/owner/blocking; A1.4 asks for structured entries"
+      "evidence": "4 structured unknowns"
     },
     {
       "id": "ledger.assumptions",
@@ -189,9 +225,15 @@
     },
     {
       "id": "ledger.decisions",
+      "status": "PASS",
+      "blocking": false,
+      "evidence": "3 decision refs resolved: D-021, D-023, D-024"
+    },
+    {
+      "id": "review.queue",
       "status": "WARN",
       "blocking": false,
-      "evidence": "contract references no D-xxx decision; generator choices are not traceable (docs/15 §A1.4)"
+      "evidence": "7/7 source review items still pending: device:XC1, device:XC3, device:XM60, device:XM70, device:XM79, device:XM82"
     },
     {
       "id": "rules.provenance",
@@ -228,31 +270,47 @@
       "status": "WARN",
       "blocking": false,
       "evidence": "ports pending for 12/12 banks; deferred explicitly, blocking for routing (not A1)"
-    },
-    {
-      "id": "semantics.match_mapping",
-      "status": "WARN",
-      "blocking": false,
-      "evidence": "contract match= carries bank keys: 14 differ from the overlay and 27 are added where the overlay has no match; the functional match groups live only in the overlay (bank map is in bank-specs.json)"
     }
   ],
   "blocking": [],
   "warnings": [
     "coverage.bank_singleton",
     "blackboxes.placeholder",
-    "ledger.unknowns",
-    "ledger.decisions",
+    "review.queue",
     "rules.heuristic_split",
     "source.semantic_status",
     "geometry.passive_status",
-    "geometry.ports_pending",
-    "semantics.match_mapping"
+    "geometry.ports_pending"
   ],
   "unknowns": [
-    "exact DNW/well boundary polygons inside DNW1/DNW2",
-    "passive values and exact physical footprints beyond the specified placeholder blocks",
-    "x1/x2 actual LEF/GDS; 5x5 is a user-confirmed placeholder",
-    "VOUT/pass-device physical output placement"
+    {
+      "id": "U-001",
+      "description": "exact DNW/well boundary polygons inside DNW1/DNW2",
+      "owner": "analog+layout",
+      "blocking": false,
+      "verification": "A3/A4 geometry checked against pdk/sky130/facts.json"
+    },
+    {
+      "id": "U-002",
+      "description": "passive values and exact physical footprints beyond the specified placeholder blocks",
+      "owner": "analog+layout",
+      "blocking": false,
+      "verification": "A3 passive primitive review; values are absent from the source netlist"
+    },
+    {
+      "id": "U-003",
+      "description": "x1/x2 actual LEF/GDS; 5x5 is a user-confirmed placeholder",
+      "owner": "analog+layout",
+      "blocking": false,
+      "verification": "replace with LEF/GDS before A5 freeze"
+    },
+    {
+      "id": "U-004",
+      "description": "VOUT/pass-device physical output placement",
+      "owner": "analog+layout",
+      "blocking": false,
+      "verification": "A4 white-line placement review; output_outer is a soft priority"
+    }
   ],
   "assumptions": [
     "W/L/nf/m come from the NetlistLabel overlay; R/C values are not in the netlist.",
@@ -266,7 +324,7 @@
     "White-line is layout intent, not DRC/LVS/PEX signoff."
   ],
   "artifacts": {
-    "packet_sha256": "6d49e79a72c74f475ff953803fff8b3bdd5c14d6f84c5f834b8ff29697223533"
+    "packet_sha256": "fd16b0a4dd0d1a808f6e2e36ef15170925958201b87677ef62e5f18ce8e3be8b"
   },
   "signed_by": {},
   "status_counts": {
