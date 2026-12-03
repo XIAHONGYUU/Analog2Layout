@@ -3,7 +3,7 @@
   "stage": "A1",
   "target": "examples/sky130_ldo_01v8",
   "recommendation": "CONDITIONAL_PASS",
-  "input_status": "pending_owner_acceptance",
+  "input_status": "accepted_for_geometry",
   "counts": {
     "devices": 41,
     "banks": 12,
@@ -339,9 +339,22 @@
     "White-line is layout intent, not DRC/LVS/PEX signoff."
   ],
   "artifacts": {
-    "packet_sha256": "9dca8a103e35a8013dfff275cc41a0649156011d7dc9d3a2f00ab4885ccebe9e"
+    "packet_sha256": "8c3417ed06e6ef1e0661ad68779d3f30ec450126d736740fde044bb5599b6017"
   },
-  "signed_by": {},
+  "signed_by": {
+    "owner": "owner",
+    "date": "2026-12-03",
+    "basis": "owner confirmed A1 in session 2026-12-03",
+    "lock_sha256": "57696d9e228749505f35dc1c44aeba41818b84c2e76250cc587bc22ee678ee42",
+    "open_items": [
+      "coverage.bank_singleton",
+      "blackboxes.placeholder",
+      "rules.heuristic_split",
+      "source.semantic_status",
+      "geometry.passive_status",
+      "geometry.ports_pending"
+    ]
+  },
   "status_counts": {
     "mos": {
       "proposal": 0,

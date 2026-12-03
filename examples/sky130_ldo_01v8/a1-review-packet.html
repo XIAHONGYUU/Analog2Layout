@@ -45,10 +45,10 @@
 <body>
 <main>
 <h1>A1 输入验收 — examples/sky130_ldo_01v8</h1>
-<p class="sub">阶段门 A1 · 目标 examples/sky130_ldo_01v8 · owner unassigned · date 2026-12-03 · 检查器版本 a2l-a1-acceptance/1</p>
+<p class="sub">阶段门 A1 · 目标 examples/sky130_ldo_01v8 · owner owner · date 2026-12-03 · 检查器版本 a2l-a1-acceptance/1</p>
 
 <div class="banner warn">
-  <b>推荐结论：CONDITIONAL_PASS</b> · input_status <code>pending_owner_acceptance</code><br><span class="sub">待 owner 决定：accept / conditional accept / reject。检查器只给证据，不签阶段门。</span>
+  <b>已签字：accepted_for_geometry</b> · owner owner · date 2026-12-03 · open items: coverage.bank_singleton, blackboxes.placeholder, rules.heuristic_split, source.semantic_status, geometry.passive_status, geometry.ports_pending<br><span class="sub">lock sha256 57696d9e22874950… · 签字只覆盖 A1 输入，不覆盖几何或 DRC/LVS/PEX</span>
 </div>
 
 <div class="grid">
@@ -76,7 +76,7 @@
 <tr><td>Passive</td><td class='num'>0</td><td class='num'>3</td><td class='num'>2</td><td class='num'>0</td></tr>
 <tr><td>Blackbox</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td class='num'>2</td></tr></tbody>
 </table></div>
-<p class="note">待决：accept / conditional accept / reject。</p>
+<p class="note">阶段门已由 owner 签署；如输入变化，`--check` 会失败并需要重跑。</p>
 
 <h2>Source identity</h2>
 <div class="panel"><table>
@@ -90,7 +90,7 @@
 <tr><td><code>bank_specs</code></td><td>examples/sky130_ldo_01v8/bank-specs.json</td><td><code>a03bddaa68b6fd9a…</code></td><td>required</td></tr>
 <tr><td><code>bank_library</code></td><td>examples/sky130_ldo_01v8/banks/bank-library.json</td><td><code>f5cff8f81e099ed8…</code></td><td>optional</td></tr>
 <tr><td><code>matching_review</code></td><td>examples/sky130_ldo_01v8/matching-review.md</td><td><code>568e629c29c4e992…</code></td><td>optional</td></tr>
-<tr><td><code>decision_ledger</code></td><td>DECISIONS.md</td><td><code>460287929c79970c…</code></td><td>optional</td></tr>
+<tr><td><code>decision_ledger</code></td><td>DECISIONS.md</td><td><code>ed91ea17549c14de…</code></td><td>optional</td></tr>
 <tr><td><code>pdk_facts</code></td><td>pdk/sky130/facts.json</td><td><code>27be9765885a9459…</code></td><td>required</td></tr>
 <tr><td><code>input_schema</code></td><td>schemas/white_line_input.schema.json</td><td><code>860bc55e1a1ca89a…</code></td><td>required</td></tr></tbody>
 </table></div>
@@ -173,7 +173,7 @@
 </table></div>
 
 <div class="sign">
-  <b>Owner 签字</b>：<br>accept <span></span> conditional accept <span></span> reject <span></span><br>owner <span></span> date <span></span>
+  <b>Owner 签字</b>：owner · 2026-12-03 · input_status <code>accepted_for_geometry</code>
 </div>
 
 <footer>

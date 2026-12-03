@@ -656,3 +656,21 @@ should survive individual tasks.
   `a2l/layout/placement_checks.py`, `a2l/layout/placement_svg.py`,
   `tools/build_placement.py`, `layout-guideline/07-problems/F-002-placement-row-gap.md`,
   `examples/sky130_ldo_01v8/ARTIFACTS.md`.
+
+---
+
+## D-032 — Stage signatures may be recorded by the agent on explicit owner confirmation
+
+- **Status:** active
+- **Date:** 2026-12-03
+- **Owner:** analog design + layout
+- **Source:** owner direction (session confirmation; no personal name required)
+- **Decision:** when the owner states a stage decision in session, the agent may
+  record it with `tools/check_a1_input.py --accept --owner <label>
+  --basis <source>`. The signature records a label, date, basis, lock hash and
+  the open items. A personal name is not required.
+- **Consequences:** a signature is a recording action, not an engineering
+  approval. The checker still computes PASS/FAIL; the agent must not sign a
+  FAIL, must not sign without an explicit owner confirmation, and any input
+  change invalidates the signature (A1.9) until it is re-run and re-signed.
+- **Related:** `docs/15-a1-input-acceptance.md` §A1.8, D-030.

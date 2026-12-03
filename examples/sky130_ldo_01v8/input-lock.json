@@ -2,7 +2,7 @@
   "format": "a2l-input-lock/1",
   "stage": "A1",
   "target": "examples/sky130_ldo_01v8",
-  "owner": "unassigned",
+  "owner": "owner",
   "date": "2026-12-03",
   "status": "locked",
   "sources": [
@@ -84,7 +84,7 @@
       "role": "durable decisions",
       "required": false,
       "exists": true,
-      "sha256": "460287929c79970c95c42353ae6fa16ee0d4838d88e88734c55c3f1a917737da"
+      "sha256": "ed91ea17549c14dec70028de226eb8e1ddebc8cfddd165189272fe0aff21a8f7"
     },
     {
       "id": "pdk_facts",

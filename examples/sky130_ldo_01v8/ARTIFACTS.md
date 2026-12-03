@@ -33,3 +33,10 @@ the manifest invariants and frozen XR_GROUP hash. It does not run DRC/LVS/PEX.
 - Do not add status prose here for an artifact that has its own freeze record;
   link the record.
 - A changed artifact gets a new version and hash.
+
+## Input acceptance (A1)
+
+| artifact | version | status | owner | verification | open items |
+| --- | --- | --- | --- | --- | --- |
+| `white-line-input.json` | `v1.1` | `accepted_for_geometry` (2026-12-03) | owner (recorded per D-032) | `python3 tools/check_a1_input.py --check` | 6 non-blocking warnings (see `annotation-acceptance.md`) |
+| `input-lock.json` | 2026-12-03 | locked, 12 sources | owner | hash check in `check_a1_input.py` | re-lock on any input change |

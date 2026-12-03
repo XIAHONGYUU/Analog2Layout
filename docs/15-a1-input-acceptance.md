@@ -2,7 +2,8 @@
 
 状态：**v0.2；2026-12-03 实现 checker / lock / packet；目标 `examples/sky130_ldo_01v8`**。
 首轮结果：`CONDITIONAL_PASS`；2026-12-03 owner 回答 Batch 2 后仍为
-**`CONDITIONAL_PASS`（44 checks / 0 blocking / 6 warnings）**，owner 尚未签字。
+**`CONDITIONAL_PASS`（44 checks / 0 blocking / 6 warnings）**，
+并已签字 `accepted_for_geometry`（D-032 代录，basis 记录在 `signed_by`）。
 
 A1 是 A0 准备阶段之后、任何白线几何生成之前的硬门。它回答：
 
@@ -171,9 +172,13 @@ A1 checker 不能复用 `make_white_line_input.py` 的推导逻辑。至少检�
 ### A1.8 Owner acceptance
 
 - `input_status = accepted_for_geometry`；
-- 记录 owner、日期、hash、open items；
+- 记录 owner、日期、basis、hash、open items；
 - 写入 `ARTIFACTS.md` 或 input registry；
 - 只有这个状态，A2/A3 才能开始。
+
+2026-12-03 owner 授权（D-032）：owner 在会话中明确确认后，agent 可以代录
+签字（`--accept --owner <label> --basis <确认来源>`）。签名是**记录动作**，不是
+工程批准：检查器仍只出 PASS/FAIL，agent 不得把 FAIL 签成通过，也不得在未确认时签。
 
 拒绝则记录原因，回 A1.2–A1.5，新版本，不覆盖旧 lock。
 

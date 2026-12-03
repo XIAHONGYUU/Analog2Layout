@@ -78,6 +78,11 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="owner signature: set input_status=accepted_for_geometry (requires --owner)",
     )
+    parser.add_argument(
+        "--basis",
+        default="owner confirmation in session",
+        help="where the approval came from, recorded in signed_by",
+    )
     args = parser.parse_args(argv)
 
     target = Path(args.target).resolve()
@@ -103,6 +108,7 @@ def main(argv: list[str] | None = None) -> int:
         acceptance.signed_by = {
             "owner": args.owner,
             "date": date,
+            "basis": args.basis,
             "lock_sha256": sha256_bytes(
                 (json.dumps(lock, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
             ),

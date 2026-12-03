@@ -2,9 +2,10 @@
 
 - stage: **A1**
 - recommendation: **CONDITIONAL_PASS**
-- input_status: `pending_owner_acceptance`
+- input_status: `accepted_for_geometry`
 - counts: 41 MOS · 12 banks · 5 passives · 2 blackboxes · 9 groups
 
+- signed: **owner** on 2026-12-03 (lock `57696d9e22874950…`; open items: coverage.bank_singleton, blackboxes.placeholder, rules.heuristic_split, source.semantic_status, geometry.passive_status, geometry.ports_pending)
 
 ## Review status
 

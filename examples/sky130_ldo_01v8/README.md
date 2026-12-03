@@ -152,9 +152,9 @@ python3 tools/check_a1_input.py --check    # fail if any of them is stale
 python3 tools/check_a1_input.py --accept --owner <name>
 ```
 
-Current result: `CONDITIONAL_PASS` — 0 blocking, 6 non-blocking warnings, owner
-signature pending. R/C electrical values are out of scope: layout uses footprint
-and area only. Open the [one-page packet](a1-review-packet.html) first.
+Current result: `CONDITIONAL_PASS`, signed `accepted_for_geometry` on 2026-12-03
+(6 non-blocking warnings remain tracked). R/C electrical values are out of scope:
+layout uses footprint and area only. Open the [one-page packet](a1-review-packet.html) first.
 The remaining semantic decisions are collected in
 [a1-batch2-decisions.md](a1-batch2-decisions.md).
 
