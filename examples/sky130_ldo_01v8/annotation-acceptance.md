@@ -1,8 +1,8 @@
 # A1 input acceptance — examples/sky130_ldo_01v8
 
 - stage: **A1**
-- recommendation: **FAIL**
-- input_status: `rejected`
+- recommendation: **CONDITIONAL_PASS**
+- input_status: `pending_owner_acceptance`
 - counts: 41 MOS · 12 banks · 5 passives · 2 blackboxes · 9 groups
 
 
@@ -52,10 +52,10 @@
 | `blackboxes.status` | PASS | yes | blackboxes carry footprint_um2 + review_status |
 | `blackboxes.placeholder` | WARN | no | x1, x2 are user-confirmed placeholders, not LEF/GDS |
 | `ledger.unknowns` | PASS | no | 4 structured unknowns |
-| `ledger.blocking_unknowns` | FAIL | yes | 1 open blocking unknown(s): U-002; A1 exit requires them closed |
+| `ledger.blocking_unknowns` | PASS | no | no blocking unknowns |
 | `ledger.assumptions` | PASS | no | 9 assumptions recorded |
 | `ledger.decisions` | PASS | no | 3 decision refs resolved: D-021, D-023, D-024 |
-| `review.queue` | WARN | no | 6/7 source review items still pending: device:XC1, device:XC3, device:XM60, device:XM70, device:XM79, device:XM82 |
+| `review.queue` | PASS | no | all 7 source review items resolved |
 | `rules.provenance` | PASS | yes | SKY130 open PDK / sky130.lydrc · downloaded 2026-10-26 |
 | `rules.heuristic_split` | WARN | no | no per-rule grade field; ring/pass_ring values mix PDK facts and heuristics (docs/14 §, D-021) |
 | `testbench.excluded` | PASS | yes | no supplies, ideal sources or testbench loads in the layout contract |
@@ -65,13 +65,12 @@
 
 ## Blocking
 
-- `ledger.blocking_unknowns`: 1 open blocking unknown(s): U-002; A1 exit requires them closed
+- none
 
 ## Warnings (non-blocking)
 
 - `coverage.bank_singleton`: single-device banks are not marked singleton in bank-specs: NMOS_3X9_BANK, PMOS_1X10_BANK
 - `blackboxes.placeholder`: x1, x2 are user-confirmed placeholders, not LEF/GDS
-- `review.queue`: 6/7 source review items still pending: device:XC1, device:XC3, device:XM60, device:XM70, device:XM79, device:XM82
 - `rules.heuristic_split`: no per-rule grade field; ring/pass_ring values mix PDK facts and heuristics (docs/14 §, D-021)
 - `source.semantic_status`: overlay is 'PROPOSAL, NOT APPROVED'; review is 'sampled human review: 44 device + 6 net + 8 port; not global accuracy'
 - `geometry.passive_status`: 5/5 passive blocks are draft in bank-specs (XC1, XC3, XR4, XR5, XR6); the XR_GROUP freeze lives in passive-banks/XR_GROUP_FROZEN.md, not in bank-specs
@@ -80,7 +79,7 @@
 ## Unknowns
 
 - {'id': 'U-001', 'status': 'open', 'description': 'exact DNW/well boundary polygons inside DNW1/DNW2', 'owner': 'analog+layout', 'blocking': False, 'verification': 'A3/A4 geometry checked against pdk/sky130/facts.json'}
-- {'id': 'U-002', 'description': 'passive electrical values (XR4/XR5/XR6 ohms, XC1/XC3 farads); the netlist carries W/L/m only', 'owner': 'analog+layout', 'blocking': True, 'status': 'open', 'verification': 'owner supplies the five values (or the MIM sheet density plus resistor sheet resistance); A1 stays blocked until then'}
+- {'id': 'U-002', 'description': 'passive electrical values are not modelled: layout uses footprint/area only', 'owner': 'analog+layout', 'blocking': False, 'status': 'closed', 'verification': 'owner decision 2026-12-03: R/C values do not affect layout or area; footprints are the contract'}
 - {'id': 'U-003', 'status': 'open', 'description': 'x1/x2 actual LEF/GDS; 5x5 is a user-confirmed placeholder', 'owner': 'analog+layout', 'blocking': False, 'verification': 'replace with LEF/GDS before A5 freeze'}
 - {'id': 'U-004', 'status': 'open', 'description': 'VOUT/pass-device physical output placement', 'owner': 'analog+layout', 'blocking': False, 'verification': 'A4 white-line placement review; output_outer is a soft priority'}
 

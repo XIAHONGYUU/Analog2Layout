@@ -41,23 +41,24 @@ class LdoA1BaselineTest(unittest.TestCase):
         cls.data, cls.ctx = load_target(LDO, root=ROOT)
         cls.acceptance = evaluate(cls.data, cls.ctx)
 
-    def test_gate_is_blocked_on_the_open_passive_value_unknown(self):
-        self.assertEqual(self.acceptance.recommendation, "FAIL")
-        self.assertEqual(self.acceptance.input_status, "rejected")
-        self.assertEqual(
-            [check.id for check in self.acceptance.blocking], ["ledger.blocking_unknowns"]
-        )
+    def test_gate_is_conditional_and_unsigned(self):
+        self.assertEqual(self.acceptance.recommendation, "CONDITIONAL_PASS")
+        self.assertEqual(self.acceptance.input_status, "pending_owner_acceptance")
+        self.assertEqual(self.acceptance.blocking, [])
 
-    def test_closing_u002_restores_conditional_pass(self):
+    def test_open_blocking_unknown_blocks_the_gate(self):
         import copy
 
         data = copy.deepcopy(self.data)
         for unknown in data["unknowns"]:
             if unknown.get("id") == "U-002":
-                unknown["status"] = "closed"
+                unknown["blocking"] = True
+                unknown["status"] = "open"
         acceptance = evaluate(data, self.ctx)
-        self.assertEqual(acceptance.recommendation, "CONDITIONAL_PASS")
-        self.assertEqual(acceptance.blocking, [])
+        self.assertEqual(acceptance.recommendation, "FAIL")
+        self.assertEqual(
+            [check.id for check in acceptance.blocking], ["ledger.blocking_unknowns"]
+        )
 
     def test_counts_match_the_a1_baseline(self):
         for key, expected in (
@@ -72,8 +73,8 @@ class LdoA1BaselineTest(unittest.TestCase):
     def test_expected_findings_are_reported(self):
         findings = {check.id for check in self.acceptance.warnings}
         self.assertIn("source.semantic_status", findings)
-        self.assertIn("review.queue", findings)
         self.assertIn("coverage.bank_singleton", findings)
+        self.assertIn("geometry.ports_pending", findings)
         self.assertIn("geometry.ports_pending", findings)
 
     def test_bank_alias_is_explicit(self):
@@ -488,7 +489,11 @@ class SemanticSourceTest(unittest.TestCase):
         self.assertEqual(status_of(self._evaluate(data), "review.queue"), "FAIL")
 
     def test_review_queue_pending_is_reported(self):
-        findings = {c.id for c in self._evaluate().warnings}
+        import copy
+
+        data = copy.deepcopy(self.data)
+        data["review_resolution"][0]["status"] = "pending"
+        findings = {c.id for c in evaluate(data, self.ctx).warnings}
         self.assertIn("review.queue", findings)
 
     def test_unknown_decision_ref_fails(self):

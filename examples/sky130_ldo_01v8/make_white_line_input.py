@@ -25,12 +25,12 @@ OUT = ROOT / "white-line-input.json"
 # Owner responses to the source review_queue (2026-12-03).  Items that stay
 # pending keep A1 blocked; they are listed in a1-batch2-decisions.md.
 REVIEW_RESOLUTION = {
-    "device:XM60": {"status": "pending", "basis": "owner manual role review pending", "ref": "a1-batch2-decisions.md"},
-    "device:XM70": {"status": "pending", "basis": "owner manual role review pending", "ref": "a1-batch2-decisions.md"},
-    "device:XM79": {"status": "pending", "basis": "owner manual role review pending", "ref": "a1-batch2-decisions.md"},
-    "device:XM82": {"status": "pending", "basis": "owner manual role review pending", "ref": "a1-batch2-decisions.md"},
-    "device:XC1": {"status": "pending", "basis": "netlist gives W/L/m only; capacitance value requires the MIM density", "ref": "examples/sky130_ldo_01v8/ldo.sp:18"},
-    "device:XC3": {"status": "pending", "basis": "netlist gives W/L/m only; capacitance value requires the MIM density", "ref": "examples/sky130_ldo_01v8/ldo.sp:36"},
+    "device:XM60": {"status": "accepted", "basis": "owner confirmed the tool judgment 2026-12-03", "ref": "owner review 2026-12-03"},
+    "device:XM70": {"status": "accepted", "basis": "owner confirmed the tool judgment 2026-12-03", "ref": "owner review 2026-12-03"},
+    "device:XM79": {"status": "accepted", "basis": "owner confirmed the tool judgment 2026-12-03", "ref": "owner review 2026-12-03"},
+    "device:XM82": {"status": "accepted", "basis": "owner confirmed the tool judgment 2026-12-03", "ref": "owner review 2026-12-03"},
+    "device:XC1": {"status": "accepted", "basis": "layout uses footprint/area only; the capacitance value does not affect A1", "ref": "owner review 2026-12-03"},
+    "device:XC3": {"status": "accepted", "basis": "layout uses footprint/area only; the capacitance value does not affect A1", "ref": "owner review 2026-12-03"},
     "net:VERR": {
         "status": "accepted",
         "basis": "owner review 2026-12-03: VERR is a reference node; source class=signal stays a proposal label",
@@ -374,11 +374,11 @@ def main() -> None:
             },
             {
                 "id": "U-002",
-                "description": "passive electrical values (XR4/XR5/XR6 ohms, XC1/XC3 farads); the netlist carries W/L/m only",
+                "description": "passive electrical values are not modelled: layout uses footprint/area only",
                 "owner": "analog+layout",
-                "blocking": True,
-                "status": "open",
-                "verification": "owner supplies the five values (or the MIM sheet density plus resistor sheet resistance); A1 stays blocked until then",
+                "blocking": False,
+                "status": "closed",
+                "verification": "owner decision 2026-12-03: R/C values do not affect layout or area; footprints are the contract",
             },
             {
                 "id": "U-003",

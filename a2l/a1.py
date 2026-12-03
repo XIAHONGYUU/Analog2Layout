@@ -938,6 +938,8 @@ def evaluate(
         )
     elif any(u.get("blocking") for u in structured):
         add("ledger.blocking_unknowns", "PASS", "all blocking unknowns are closed")
+    else:
+        add("ledger.blocking_unknowns", "PASS", "no blocking unknowns")
     no_plan = [
         u for u in structured if u.get("blocking") and not u.get("verification")
     ]

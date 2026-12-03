@@ -2,8 +2,8 @@
   "format": "a2l-a1-acceptance/1",
   "stage": "A1",
   "target": "examples/sky130_ldo_01v8",
-  "recommendation": "FAIL",
-  "input_status": "rejected",
+  "recommendation": "CONDITIONAL_PASS",
+  "input_status": "pending_owner_acceptance",
   "counts": {
     "devices": 41,
     "banks": 12,
@@ -225,9 +225,9 @@
     },
     {
       "id": "ledger.blocking_unknowns",
-      "status": "FAIL",
-      "blocking": true,
-      "evidence": "1 open blocking unknown(s): U-002; A1 exit requires them closed"
+      "status": "PASS",
+      "blocking": false,
+      "evidence": "no blocking unknowns"
     },
     {
       "id": "ledger.assumptions",
@@ -243,9 +243,9 @@
     },
     {
       "id": "review.queue",
-      "status": "WARN",
+      "status": "PASS",
       "blocking": false,
-      "evidence": "6/7 source review items still pending: device:XC1, device:XC3, device:XM60, device:XM70, device:XM79, device:XM82"
+      "evidence": "all 7 source review items resolved"
     },
     {
       "id": "rules.provenance",
@@ -284,13 +284,10 @@
       "evidence": "ports pending for 12/12 banks; deferred explicitly, blocking for routing (not A1)"
     }
   ],
-  "blocking": [
-    "ledger.blocking_unknowns"
-  ],
+  "blocking": [],
   "warnings": [
     "coverage.bank_singleton",
     "blackboxes.placeholder",
-    "review.queue",
     "rules.heuristic_split",
     "source.semantic_status",
     "geometry.passive_status",
@@ -307,11 +304,11 @@
     },
     {
       "id": "U-002",
-      "description": "passive electrical values (XR4/XR5/XR6 ohms, XC1/XC3 farads); the netlist carries W/L/m only",
+      "description": "passive electrical values are not modelled: layout uses footprint/area only",
       "owner": "analog+layout",
-      "blocking": true,
-      "status": "open",
-      "verification": "owner supplies the five values (or the MIM sheet density plus resistor sheet resistance); A1 stays blocked until then"
+      "blocking": false,
+      "status": "closed",
+      "verification": "owner decision 2026-12-03: R/C values do not affect layout or area; footprints are the contract"
     },
     {
       "id": "U-003",
@@ -342,7 +339,7 @@
     "White-line is layout intent, not DRC/LVS/PEX signoff."
   ],
   "artifacts": {
-    "packet_sha256": "604384e81db1d75c2f3ea270b5dda3c2ed1387cd6d6c5153b0579bc4cbbb26c6"
+    "packet_sha256": "9dca8a103e35a8013dfff275cc41a0649156011d7dc9d3a2f00ab4885ccebe9e"
   },
   "signed_by": {},
   "status_counts": {

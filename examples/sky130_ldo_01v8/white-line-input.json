@@ -1649,11 +1649,11 @@
     },
     {
       "id": "U-002",
-      "description": "passive electrical values (XR4/XR5/XR6 ohms, XC1/XC3 farads); the netlist carries W/L/m only",
+      "description": "passive electrical values are not modelled: layout uses footprint/area only",
       "owner": "analog+layout",
-      "blocking": true,
-      "status": "open",
-      "verification": "owner supplies the five values (or the MIM sheet density plus resistor sheet resistance); A1 stays blocked until then"
+      "blocking": false,
+      "status": "closed",
+      "verification": "owner decision 2026-12-03: R/C values do not affect layout or area; footprints are the contract"
     },
     {
       "id": "U-003",
@@ -1675,39 +1675,39 @@
   "review_resolution": [
     {
       "item": "device:XM60",
-      "status": "pending",
-      "basis": "owner manual role review pending",
-      "ref": "a1-batch2-decisions.md"
+      "status": "accepted",
+      "basis": "owner confirmed the tool judgment 2026-12-03",
+      "ref": "owner review 2026-12-03"
     },
     {
       "item": "device:XC1",
-      "status": "pending",
-      "basis": "netlist gives W/L/m only; capacitance value requires the MIM density",
-      "ref": "examples/sky130_ldo_01v8/ldo.sp:18"
+      "status": "accepted",
+      "basis": "layout uses footprint/area only; the capacitance value does not affect A1",
+      "ref": "owner review 2026-12-03"
     },
     {
       "item": "device:XM70",
-      "status": "pending",
-      "basis": "owner manual role review pending",
-      "ref": "a1-batch2-decisions.md"
+      "status": "accepted",
+      "basis": "owner confirmed the tool judgment 2026-12-03",
+      "ref": "owner review 2026-12-03"
     },
     {
       "item": "device:XC3",
-      "status": "pending",
-      "basis": "netlist gives W/L/m only; capacitance value requires the MIM density",
-      "ref": "examples/sky130_ldo_01v8/ldo.sp:36"
+      "status": "accepted",
+      "basis": "layout uses footprint/area only; the capacitance value does not affect A1",
+      "ref": "owner review 2026-12-03"
     },
     {
       "item": "device:XM79",
-      "status": "pending",
-      "basis": "owner manual role review pending",
-      "ref": "a1-batch2-decisions.md"
+      "status": "accepted",
+      "basis": "owner confirmed the tool judgment 2026-12-03",
+      "ref": "owner review 2026-12-03"
     },
     {
       "item": "device:XM82",
-      "status": "pending",
-      "basis": "owner manual role review pending",
-      "ref": "a1-batch2-decisions.md"
+      "status": "accepted",
+      "basis": "owner confirmed the tool judgment 2026-12-03",
+      "ref": "owner review 2026-12-03"
     },
     {
       "item": "net:VERR",

@@ -1,8 +1,8 @@
 # A1 — 输入验收固定流程
 
 状态：**v0.2；2026-12-03 实现 checker / lock / packet；目标 `examples/sky130_ldo_01v8`**。
-首轮结果：`CONDITIONAL_PASS`；2026-12-03 owner 选择“passive 值未补齐就卡住 A1”后，
-当前状态为 **`FAIL`（唯一 blocking：U-002）**，owner 尚未签字。
+首轮结果：`CONDITIONAL_PASS`；2026-12-03 owner 回答 Batch 2 后仍为
+**`CONDITIONAL_PASS`（44 checks / 0 blocking / 6 warnings）**，owner 尚未签字。
 
 A1 是 A0 准备阶段之后、任何白线几何生成之前的硬门。它回答：
 
@@ -300,7 +300,7 @@ python3 tools/check_a1_input.py --accept --owner <name>   # owner 签字，A1.8
 - 预期计数是 A1 基线常量，输入有意变化时必须同时改 `docs/15` 与 `a2l/a1.py`；
 - 检查器只能判 `FAIL`/`rejected`；`accepted_for_geometry` 必须由 owner 用
   `--accept --owner` 写入，`signed_by` 记录 owner、日期、lock hash 与开放项；
-- 第一轮 44 checks / 7 条 warning：4 条是 §6.2 已登记的 non-blocking 状态
+- 第一轮 44 checks / 6 条 warning：4 条是 §6.2 已登记的 non-blocking 状态
   （overlay PROPOSAL、x1/x2 placeholder、passive draft、ports pending），
   3 条是账本问题（review_queue 待决、单器件 bank 未标 singleton、rules 无逐条 grade）；
   均不 blocking。
@@ -355,13 +355,15 @@ A1 lock 从 9 个源扩到 12 个（含 `annotation.json`、`eval/eval.json`、`
 - `annotation.json`、`eval/eval.json`、`provenance.json` 进入 A1 lock；
 - R/XC 行无法被 SPICE 解析的漏洞，用 `source_line` 校验补上。
 
-仍开放（进入 Batch 2 / A2）：
+Batch 2（2026-12-03 owner 回答）：
 
-- `review_resolution` 的 7 条结论；
-- 连接关系（33 nets、器件 d/g/s/b）是否进入契约；
-- 单器件 bank 的 `singleton` 标记（A2 结构）；
-- `rules` 逐条 grade（A2 或规则 owner）；
-- passive 值（XC1/XC3 的电容值未给出）。
+- 连接关系 **只保留在 `annotation.json`**（D5=A），契约只引用，不复制；
+- 7 条 `review_resolution` 全部 `accepted`：4 个 MOS 由 owner 确认工具判断，
+  2 个电容按“版图只用 footprint/面积”处理，`VERR` 定为 reference；
+- R/C 电学值 **不进入 A1**（owner：不影响版图与面积），U-002 关闭为
+  “not modelled: layout uses footprint/area only”；
+- 单器件 bank 的 `singleton` 标记（A2 结构）与 `rules` 逐条 grade 仍开放，
+  但不 blocking A1。
 
 ## 12. 待确认
 
