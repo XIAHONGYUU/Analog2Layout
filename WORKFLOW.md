@@ -182,5 +182,7 @@ Rules:
   A4 = G2/G3; A5 = G4. G5/G6 remain downstream of acceptance.
 - A0 detail: `docs/14-sky130-rule-check.md`.
 - A1 detail: `docs/15-a1-input-acceptance.md`.
+- A2 detail: `docs/17-a2-structure-decisions.md`;
+  canonical geometry options: `docs/18-canonical-geometry-options.md`.
 - This flow is provisional; refine it per module when the module structure is
   better understood.

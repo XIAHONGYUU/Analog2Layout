@@ -14,11 +14,15 @@ A0–A5 暂定；review packet 用 HTML；检查文档可进入公开仓库。
 用独立检查器复核；不新增运行依赖、不进 CLI、不修改 bank/rule 数值。
 2026-12-03 授权并完成：推送 placement 提交；清理任务账本；实现 A1.1–A1.7
 （input lock / 独立 checker / 一页 packet）并纳入验证门。
+2026-12-19 A2 启动：起草 D-033–D-037 决策卡与 canonical geometry A/B/C/D 方案；
+等待 owner 批复后再实现 A2 结构契约与 checker。
 
 ## 当前入口
 
 - [A1 输入验收流程](docs/15-a1-input-acceptance.md) ·
   [一页 review packet](examples/sky130_ldo_01v8/a1-review-packet.html)
+- [A2 结构决策卡](docs/17-a2-structure-decisions.md)
+- [Canonical geometry 方案](docs/18-canonical-geometry-options.md)
 - [A1 验收记录](examples/sky130_ldo_01v8/annotation-acceptance.md) ·
   [input lock](examples/sky130_ldo_01v8/input-lock.json)
 - [排布产物（placement artifact）](docs/16-placement-artifact.md)
@@ -69,6 +73,8 @@ A0–A5 暂定；review packet 用 HTML；检查文档可进入公开仓库。
   - `--check` 已纳入 AGENTS.md 验证清单；`--strict` 当前按设计失败。
 - 2026-12-03 对账：`examples/classa_opamp/classa_opamp.sp` 纳入 Git 并在该目录
   README 引用；4 张过期/重复版本 PNG 移到 `out/legacy-white-line-previews/`（未删除）。
+- 2026-12-19 A2 提案：`docs/17` 给出 D-033–D-037 决策卡；`docs/18` 给出
+  canonical geometry A/B/C/D 方案，并指出 PASS_XM61 是排列方向冲突、P030 只查 well。
 - 本轮发布检查：159 个 unittest 通过；`verify_ldo.py --rebuild` PASS；
   `build_placement.py --check` PASS；`check_a1_input.py --check` PASS。
 
@@ -95,18 +101,21 @@ A0–A5 暂定；review packet 用 HTML；检查文档可进入公开仓库。
 
 ## 下一步
 
-1. 进入 A2 结构阶段：先定 D1–D4（实体 ID、XM61 键名、`match` 语义、状态词表），
-   再做结构契约归一化与独立 checker。
-2. 确定 canonical primitive 常量（`bank-specs` 与 `bank-library` 的 SD/SP/EXT/dummy
-   口径），重生成 bank-library 使 11 条 `P030` 归零。
-3. 由 owner 决定 `group_gap_um` 语义（仅同行，还是所有相邻对象）；据此更新
-   `white-line-input.json` constraints 与 placement rules，处理 F-002 的 18 条 `P010`。
-4. 冻结一个 MOS bank（G1/G2）后，用 placement 的 `state` 体现冻结，验证
-   `assembly.ready` 的翻转路径；再按 G3 批量。
-5. OR-Tools/placement 求解仍后置；先完成 A1 签字与 canonical geometry。
+1. Owner review `docs/17` 的 D-033–D-037 与 `docs/18` 的 canonical geometry 方案；
+   一次批复，不逐条来回。
+2. 批复后实现 A2 结构契约与独立 checker：`a2l/layout/structure.py`、
+   `tools/check_a2_structure.py`、schema、tests、A2 review packet。
+3. 按选定方案处理 canonical geometry：优先 C（共享 primitive + bank-specs 常数），
+   重生成 bank-library、扩展 P030 覆盖 pass_bank，并重锁 A1。
+4. 由 owner 决定 `group_gap_um` 语义与 `PASS_XM61` 排列；据此处理 F-002 的
+   18 条 `P010`。
+5. 冻结一个 MOS bank（G1/G2）后，用 placement 的 `state` 体现冻结，验证
+   `assembly.ready` 的翻转路径；再按 G3 批量。OR-Tools 仍后置。
 
 ## 待解决
 
+- A2 的 D-033–D-037 待 owner 批复；canonical primitive 常数与 `PASS_XM61`
+  排列方向待定（`docs/18`）。
 - A1 的追溯适用：docs/15 规定几何生成器在 A1 通过前不得运行，但既有 white-line
   基线早于 A1，且 `verify_ldo --rebuild` 会用同一生成器复算哈希。需要 owner 明确
   "既有基线 grandfather、只拦新增/改版几何"，或暂停重建。当前验证清单按前者执行。
