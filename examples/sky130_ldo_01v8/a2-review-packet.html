@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A2 结构验收 — sky130_ldo_01v8</title>
+<style>
+  body { margin:0; background:#f8fafc; color:#0f172a;
+    font:15px/1.55 system-ui,-apple-system,"Segoe UI","Noto Sans SC",sans-serif; }
+  main { max-width:1100px; margin:0 auto; padding:32px 24px 56px; }
+  h1 { font-size:26px; margin:0 0 6px; }
+  h2 { font-size:17px; margin:28px 0 10px; }
+  .sub { color:#64748b; margin:0; }
+  .banner { border-radius:12px; padding:14px 18px; margin:18px 0; border:1px solid #e2e8f0; }
+  .ok { background:#ecfdf5; border-color:#a7f3d0; }
+  .bad { background:#fef2f2; border-color:#fecaca; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; }
+  .card { background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:12px 14px; }
+  .k { color:#64748b; font-size:11px; text-transform:uppercase; letter-spacing:.06em; }
+  .v { font-size:20px; font-weight:650; }
+  table { width:100%; border-collapse:collapse; font-size:13px; background:#fff; }
+  th,td { text-align:left; padding:7px 9px; border-bottom:1px solid #e2e8f0; vertical-align:top; }
+  th { color:#64748b; font-size:11px; text-transform:uppercase; }
+  code { font:12px ui-monospace,Menlo,monospace; background:#f1f5f9; padding:1px 5px; border-radius:4px; }
+  .sign { margin-top:18px; border:1px dashed #cbd5e1; border-radius:12px; padding:14px 18px; }
+</style>
+</head>
+<body><main>
+<h1>A2 结构验收 — sky130_ldo_01v8</h1>
+<p class="sub">A2 候选预检 · D-033–D-037 与几何来源待确认 · 不生成几何</p>
+<div class="banner ok">
+  <b>结构检查：PASS</b> · 0 errors · 0 warnings · 4 infos
+</div>
+<div class="grid">
+  <div class="card"><div class="k">Blocks</div><div class="v">3</div></div>
+  <div class="card"><div class="k">Banks</div><div class="v">12</div></div>
+  <div class="card"><div class="k">Devices</div><div class="v">41</div></div>
+  <div class="card"><div class="k">Passives</div><div class="v">5</div></div>
+  <div class="card"><div class="k">Blackboxes</div><div class="v">2</div></div>
+</div>
+<h2>Bank 归属与成员</h2>
+<table><thead><tr><th>Bank</th><th>父块</th><th>成员</th><th>别名</th><th>单器件标记</th><th>状态</th></tr></thead>
+<tbody><tr><td>PMOS_1X7_BANK</td><td>DNW1</td><td>XM46, XM56, XM60, XM62, XM64, XM79</td><td></td><td>—</td><td>draft</td></tr><tr><td>NMOS_1X7_BANK</td><td>DNW1</td><td>XM48, XM55</td><td></td><td>—</td><td>draft</td></tr><tr><td>NMOS_2X0.5_BANK</td><td>DNW1</td><td>XM52, XM53</td><td></td><td>—</td><td>draft</td></tr><tr><td>NMOS_3X9_BANK</td><td>DNW1</td><td>XM54</td><td></td><td>是</td><td>draft</td></tr><tr><td>PMOS_1X0.5_BANK</td><td>DNW1</td><td>XM57, XM58, XM59, XM63, XM65, XM86, XM88, XM90</td><td></td><td>—</td><td>draft</td></tr><tr><td>NMOS_1X9_BANK</td><td>DNW1</td><td>XM66, XM67, XM69, XM74</td><td></td><td>—</td><td>draft</td></tr><tr><td>PMOS_1X10_BANK</td><td>DNW1</td><td>XM68</td><td></td><td>是</td><td>draft</td></tr><tr><td>NMOS_1X0.5_BANK</td><td>DNW1</td><td>XM70, XM75, XM77, XM78, XM83, XM85, XM87, XM89</td><td></td><td>—</td><td>draft</td></tr><tr><td>PMOS_1X2_BANK</td><td>DNW1</td><td>XM71, XM72, XM73</td><td></td><td>—</td><td>draft</td></tr><tr><td>PMOS_2.5X0.5_BANK</td><td>DNW1</td><td>XM76, XM84</td><td></td><td>—</td><td>draft</td></tr><tr><td>NMOS_1X10_BANK</td><td>DNW1</td><td>XM80, XM81, XM82</td><td></td><td>—</td><td>draft</td></tr><tr><td>PASS_XM61</td><td>PASS_XM61_BLOCK</td><td>XM61</td><td>NMOS_5X0.5_BANK</td><td>—</td><td>draft</td></tr></tbody></table>
+<h2>检查</h2>
+<table><thead><tr><th>severity</th><th>code</th><th>subject</th><th>finding</th></tr></thead>
+<tbody><tr><td>info</td><td><code>structure.state_vocabulary</code></td><td>x1</td><td>blackbox x1 uses placeholder legacy state; mapped to draft</td></tr><tr><td>info</td><td><code>structure.state_vocabulary</code></td><td>x2</td><td>blackbox x2 uses placeholder legacy state; mapped to draft</td></tr><tr><td>info</td><td><code>structure.summary</code></td><td></td><td>41 devices · 12 banks · 5 passives · 2 blackboxes · 3 blocks</td></tr><tr><td>info</td><td><code>structure.match_groups</code></td><td></td><td>7 functional match groups: CAS_AMP, CAS_BIAS, DP_AMP, LOAD_AMP, MIR_AMP_net2, MIR_BIAS_DEG, MIR_BIAS_VBIAS_P</td></tr></tbody></table>
+<h2>说明</h2>
+<ul>
+  <li>A2 只规范化结构：module / block / bank / device / passive / blackbox、ID、alias、状态、singleton。</li>
+  <li><code>match == bank</code> 是迁移期不变量；电气匹配以 <code>match_group</code> 为准。</li>
+  <li><code>accepted_for_geometry</code> 是 A1 input status，不是 artifact State。</li>
+  <li>A2 不检查 overlap / gap / DRC；那是 A3/A4。</li>
+</ul>
+<div class="sign"><b>Owner 签字</b>：pending · 阶段门由 owner 推进</div>
+<p class="sub">详细数据：<code>a2-structure.json</code> · <code>a2-check.json</code> · <code>a2-check.md</code></p>
+</main></body></html>

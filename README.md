@@ -3,6 +3,8 @@
 [![ci](https://github.com/XIAHONGYUU/Analog2Layout/actions/workflows/ci.yml/badge.svg)](https://github.com/XIAHONGYUU/Analog2Layout/actions/workflows/ci.yml)
 [![GitHub](https://img.shields.io/badge/GitHub-XIAHONGYUU%2FAnalog2Layout-181717?logo=github)](https://github.com/XIAHONGYUU/Analog2Layout)
 
+[当前任务](CURRENT_TASK.md) · [LDO A2 结构决策](docs/17-a2-structure-decisions.md) · [结构预检报告](examples/sky130_ldo_01v8/a2-check.md) · [几何方案](docs/18-canonical-geometry-options.md)
+
 ### 把模拟设计意图编译成版图工程师能直接执行的约束与 Layout Card。
 
 从带角色语义的网表（名字 token 或 `role=`）出发，生成面积结构、floorplan 草案和后期改动清单；Layout Card 按模板由 AI/人编译并经工程师确认（当前为提示词工作流，CLI 不调用 LLM）。当前工作区持续完善：已经能跑的部分保留可运行 demo，正在补的部分继续用结构化文档推进。

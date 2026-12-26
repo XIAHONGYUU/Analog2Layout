@@ -1,0 +1,74 @@
+{
+  "geometry_source": "bank-specs",
+  "primitive_recipe": "white-line-v1",
+  "banks": {
+    "PMOS_1X7_BANK": {
+      "state": "draft"
+    },
+    "NMOS_1X7_BANK": {
+      "state": "draft"
+    },
+    "NMOS_2X0.5_BANK": {
+      "state": "draft"
+    },
+    "NMOS_3X9_BANK": {
+      "state": "draft",
+      "singleton": true,
+      "singleton_reason": "unique W/L or role; owner-confirmed 2026-12-20"
+    },
+    "PMOS_1X0.5_BANK": {
+      "state": "draft"
+    },
+    "NMOS_1X9_BANK": {
+      "state": "draft"
+    },
+    "PMOS_1X10_BANK": {
+      "state": "draft",
+      "singleton": true,
+      "singleton_reason": "unique W/L or role; owner-confirmed 2026-12-20"
+    },
+    "NMOS_1X0.5_BANK": {
+      "state": "draft"
+    },
+    "PMOS_1X2_BANK": {
+      "state": "draft"
+    },
+    "PMOS_2.5X0.5_BANK": {
+      "state": "draft"
+    },
+    "NMOS_1X10_BANK": {
+      "state": "draft"
+    },
+    "PASS_XM61": {
+      "state": "draft",
+      "aliases": [
+        "NMOS_5X0.5_BANK"
+      ]
+    }
+  },
+  "passives": {
+    "XR4": {
+      "state": "draft"
+    },
+    "XR5": {
+      "state": "draft"
+    },
+    "XC1": {
+      "state": "draft"
+    },
+    "XC3": {
+      "state": "draft"
+    },
+    "XR6": {
+      "state": "draft"
+    }
+  },
+  "blackboxes": {
+    "x1": {
+      "state": "draft"
+    },
+    "x2": {
+      "state": "draft"
+    }
+  }
+}

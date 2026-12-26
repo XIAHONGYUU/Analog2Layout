@@ -1,0 +1,59 @@
+{
+  "format": "a2l-structure-check/0.1",
+  "module": "sky130_ldo_01v8",
+  "ok": true,
+  "errors": [],
+  "warnings": [],
+  "infos": [
+    {
+      "code": "structure.state_vocabulary",
+      "severity": "info",
+      "message": "blackbox x1 uses placeholder legacy state; mapped to draft",
+      "subject": "x1"
+    },
+    {
+      "code": "structure.state_vocabulary",
+      "severity": "info",
+      "message": "blackbox x2 uses placeholder legacy state; mapped to draft",
+      "subject": "x2"
+    },
+    {
+      "code": "structure.summary",
+      "severity": "info",
+      "message": "41 devices · 12 banks · 5 passives · 2 blackboxes · 3 blocks",
+      "subject": null
+    },
+    {
+      "code": "structure.match_groups",
+      "severity": "info",
+      "message": "7 functional match groups: CAS_AMP, CAS_BIAS, DP_AMP, LOAD_AMP, MIR_AMP_net2, MIR_BIAS_DEG, MIR_BIAS_VBIAS_P",
+      "subject": null
+    }
+  ],
+  "checks": [
+    {
+      "code": "structure.state_vocabulary",
+      "severity": "info",
+      "message": "blackbox x1 uses placeholder legacy state; mapped to draft",
+      "subject": "x1"
+    },
+    {
+      "code": "structure.state_vocabulary",
+      "severity": "info",
+      "message": "blackbox x2 uses placeholder legacy state; mapped to draft",
+      "subject": "x2"
+    },
+    {
+      "code": "structure.summary",
+      "severity": "info",
+      "message": "41 devices · 12 banks · 5 passives · 2 blackboxes · 3 blocks",
+      "subject": null
+    },
+    {
+      "code": "structure.match_groups",
+      "severity": "info",
+      "message": "7 functional match groups: CAS_AMP, CAS_BIAS, DP_AMP, LOAD_AMP, MIR_AMP_net2, MIR_BIAS_DEG, MIR_BIAS_VBIAS_P",
+      "subject": null
+    }
+  ]
+}

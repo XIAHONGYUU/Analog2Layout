@@ -1,0 +1,356 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/Analog2Layout/structure.schema.json",
+  "title": "Analog2Layout A2 structure",
+  "description": "Normalized hierarchy, bank membership and provenance for A2. Geometry is excluded.",
+  "type": "object",
+  "required": [
+    "format",
+    "module",
+    "source",
+    "blocks",
+    "banks",
+    "devices",
+    "passives",
+    "blackboxes",
+    "aliases",
+    "state_map",
+    "notes"
+  ],
+  "properties": {
+    "format": {
+      "const": "a2l-structure/0.1"
+    },
+    "module": {
+      "$ref": "#/$defs/name"
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "input",
+        "bank_specs",
+        "a2_metadata",
+        "placement"
+      ],
+      "properties": {
+        "input": {
+          "$ref": "#/$defs/file"
+        },
+        "bank_specs": {
+          "$ref": "#/$defs/file"
+        },
+        "a2_metadata": {
+          "$ref": "#/$defs/file"
+        },
+        "placement": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/file"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "blocks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/block"
+      }
+    },
+    "banks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/bank"
+      }
+    },
+    "devices": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/device"
+      }
+    },
+    "passives": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/passive"
+      }
+    },
+    "blackboxes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/blackbox"
+      }
+    },
+    "aliases": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/name"
+      }
+    },
+    "state_map": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/state"
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/name"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "names": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/name"
+      },
+      "uniqueItems": true
+    },
+    "file": {
+      "type": "object",
+      "required": [
+        "path",
+        "sha256"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/name"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "state": {
+      "enum": [
+        "draft",
+        "frozen_structural",
+        "verified_selected_rules",
+        "exploratory",
+        "superseded"
+      ]
+    },
+    "block": {
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "parent",
+        "banks",
+        "passives",
+        "blackboxes"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/name"
+        },
+        "kind": {
+          "enum": [
+            "dnw",
+            "pass_bank"
+          ]
+        },
+        "parent": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "banks": {
+          "$ref": "#/$defs/names"
+        },
+        "passives": {
+          "$ref": "#/$defs/names"
+        },
+        "blackboxes": {
+          "$ref": "#/$defs/names"
+        }
+      },
+      "additionalProperties": false
+    },
+    "bank": {
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "well",
+        "block",
+        "members",
+        "state",
+        "legacy_state",
+        "singleton",
+        "singleton_expected",
+        "aliases",
+        "match_groups"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/name"
+        },
+        "kind": {
+          "enum": [
+            "mos_bank",
+            "output_bank"
+          ]
+        },
+        "well": {
+          "enum": [
+            "NW",
+            "PW"
+          ]
+        },
+        "block": {
+          "$ref": "#/$defs/name"
+        },
+        "members": {
+          "$ref": "#/$defs/names"
+        },
+        "state": {
+          "$ref": "#/$defs/state"
+        },
+        "legacy_state": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "singleton": {
+          "type": "boolean"
+        },
+        "singleton_expected": {
+          "type": "boolean"
+        },
+        "aliases": {
+          "$ref": "#/$defs/names"
+        },
+        "match_groups": {
+          "$ref": "#/$defs/names"
+        }
+      },
+      "additionalProperties": false
+    },
+    "device": {
+      "type": "object",
+      "required": [
+        "id",
+        "bank",
+        "raw_bank",
+        "match",
+        "match_group",
+        "matched",
+        "role"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/name"
+        },
+        "bank": {
+          "$ref": "#/$defs/name"
+        },
+        "raw_bank": {
+          "$ref": "#/$defs/name"
+        },
+        "match": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "match_group": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "matched": {
+          "type": "boolean"
+        },
+        "role": {
+          "$ref": "#/$defs/name"
+        }
+      },
+      "additionalProperties": false
+    },
+    "passive": {
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "block",
+        "state",
+        "legacy_state"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/name"
+        },
+        "kind": {
+          "const": "passive"
+        },
+        "block": {
+          "$ref": "#/$defs/name"
+        },
+        "state": {
+          "$ref": "#/$defs/state"
+        },
+        "legacy_state": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "blackbox": {
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "block",
+        "state",
+        "legacy_state"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/name"
+        },
+        "kind": {
+          "const": "blackbox"
+        },
+        "block": {
+          "$ref": "#/$defs/name"
+        },
+        "state": {
+          "$ref": "#/$defs/state"
+        },
+        "legacy_state": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

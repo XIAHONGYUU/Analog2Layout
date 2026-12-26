@@ -187,7 +187,25 @@ a2-check.json
 a2-review-packet.html
 ```
 
-## 5. A2 产物（拟议）
+## 5. A2 候选预检
+
+2026-12-26 已实现 LDO 预检。第 6 节仍约束正式验收。运行以下命令可以复核候选结果。
+
+```bash
+python3 tools/check_a2_structure.py --check --strict
+```
+
+去掉 `--check` 可重新生成报告。工具先复算 A1、检查签字和锁文件摘要，失败时停止写入。
+[候选元数据](../examples/sky130_ldo_01v8/a2-metadata.json) 按原 ID 与签字输入在内存合并。
+仅允许 draft、bank 别名、单器件标记和说明。旧稿中的 singleton_reason 含确认字样，
+仅作历史注释，不能作为签字。geometry_source 和 primitive_recipe 也仅保留作方案记录。
+结构文件的 source 记录输入、bank-specs、候选元数据及 placement 的路径和 SHA-256。
+[结构 schema](../schemas/structure.schema.json) 约束输出。报告 JSON 使用
+`a2l-structure-check/0.1`，按 errors、warnings、infos 分类，checks 保留完整顺序。
+
+[本地打开审阅页](../examples/sky130_ldo_01v8/a2-review-packet.html) 逐行核对成员。
+PASS 仅表示当前结构一致。另跑 `python3 tools/build_placement.py --check` 复核间距与外框。
+
 
 ```text
 a2l/layout/structure.py
@@ -196,7 +214,7 @@ schemas/structure.schema.json
 examples/sky130_ldo_01v8/a2-structure.json
 examples/sky130_ldo_01v8/a2-check.json
 examples/sky130_ldo_01v8/a2-review-packet.html
-tests/test_a2_structure.py
+tests/test_a2_preflight.py
 ```
 
 ## 6. 入口 / 出口

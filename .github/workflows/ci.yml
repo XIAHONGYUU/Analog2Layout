@@ -22,6 +22,8 @@ jobs:
         run: python3 tools/verify_ldo.py --rebuild
       - name: Check the A1 input acceptance artifacts
         run: python3 tools/check_a1_input.py --check
+      - name: Check the draft A2 structure against signed inputs
+        run: python3 tools/check_a2_structure.py --check --strict
       - name: Validate SKY130 fact registry
         run: python3 pdk/sky130/check.py
       - name: Enforce known roles

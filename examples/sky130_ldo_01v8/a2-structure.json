@@ -1,0 +1,738 @@
+{
+  "format": "a2l-structure/0.1",
+  "module": "sky130_ldo_01v8",
+  "source": {
+    "input": {
+      "path": "examples/sky130_ldo_01v8/white-line-input.json",
+      "sha256": "3cf4e73abfc1794799263f30e1eb61d4f9440d8385757a4568aa7649b0314374"
+    },
+    "bank_specs": {
+      "path": "examples/sky130_ldo_01v8/bank-specs.json",
+      "sha256": "a03bddaa68b6fd9a32cc8cf3246da8ec587dbb726f103d6f8651ef0de386cc89"
+    },
+    "a2_metadata": {
+      "path": "examples/sky130_ldo_01v8/a2-metadata.json",
+      "sha256": "2f8f72096299440799305914af5f2e2aab6708658ec9943b511431f006b5d9a0"
+    },
+    "placement": {
+      "path": "examples/sky130_ldo_01v8/placement/placement.json",
+      "sha256": "b174f4078935c7a55db96f595c72c92fc6c513a58a60243807d69cba4a6596ff"
+    }
+  },
+  "blocks": [
+    {
+      "id": "DNW1",
+      "kind": "dnw",
+      "parent": null,
+      "banks": [
+        "NMOS_1X0.5_BANK",
+        "NMOS_1X10_BANK",
+        "NMOS_1X7_BANK",
+        "NMOS_1X9_BANK",
+        "NMOS_2X0.5_BANK",
+        "NMOS_3X9_BANK",
+        "PMOS_1X0.5_BANK",
+        "PMOS_1X10_BANK",
+        "PMOS_1X2_BANK",
+        "PMOS_1X7_BANK",
+        "PMOS_2.5X0.5_BANK"
+      ],
+      "passives": [
+        "XC1",
+        "XC3",
+        "XR4",
+        "XR5",
+        "XR6"
+      ],
+      "blackboxes": [
+        "x1",
+        "x2"
+      ]
+    },
+    {
+      "id": "PASS_XM61_BLOCK",
+      "kind": "pass_bank",
+      "parent": null,
+      "banks": [
+        "PASS_XM61"
+      ],
+      "passives": [],
+      "blackboxes": []
+    },
+    {
+      "id": "DNW2",
+      "kind": "dnw",
+      "parent": "PASS_XM61_BLOCK",
+      "banks": [],
+      "passives": [],
+      "blackboxes": []
+    }
+  ],
+  "banks": [
+    {
+      "id": "PMOS_1X7_BANK",
+      "kind": "mos_bank",
+      "well": "NW",
+      "block": "DNW1",
+      "members": [
+        "XM46",
+        "XM56",
+        "XM60",
+        "XM62",
+        "XM64",
+        "XM79"
+      ],
+      "state": "draft",
+      "legacy_state": "draft_frozen_geometry",
+      "singleton": false,
+      "singleton_expected": false,
+      "aliases": [],
+      "match_groups": [
+        "LOAD_AMP",
+        "MIR_BIAS_VBIAS_P"
+      ]
+    },
+    {
+      "id": "NMOS_1X7_BANK",
+      "kind": "mos_bank",
+      "well": "PW",
+      "block": "DNW1",
+      "members": [
+        "XM48",
+        "XM55"
+      ],
+      "state": "draft",
+      "legacy_state": "draft_frozen_geometry",
+      "singleton": false,
+      "singleton_expected": false,
+      "aliases": [],
+      "match_groups": [
+        "MIR_AMP_net2"
+      ]
+    },
+    {
+      "id": "NMOS_2X0.5_BANK",
+      "kind": "mos_bank",
+      "well": "PW",
+      "block": "DNW1",
+      "members": [
+        "XM52",
+        "XM53"
+      ],
+      "state": "draft",
+      "legacy_state": "draft_frozen_geometry",
+      "singleton": false,
+      "singleton_expected": false,
+      "aliases": [],
+      "match_groups": [
+        "DP_AMP"
+      ]
+    },
+    {
+      "id": "NMOS_3X9_BANK",
+      "kind": "mos_bank",
+      "well": "PW",
+      "block": "DNW1",
+      "members": [
+        "XM54"
+      ],
+      "state": "draft",
+      "legacy_state": "draft_frozen_geometry",
+      "singleton": true,
+      "singleton_expected": true,
+      "aliases": [],
+      "match_groups": []
+    },
+    {
+      "id": "PMOS_1X0.5_BANK",
+      "kind": "mos_bank",
+      "well": "NW",
+      "block": "DNW1",
+      "members": [
+        "XM57",
+        "XM58",
+        "XM59",
+        "XM63",
+        "XM65",
+        "XM86",
+        "XM88",
+        "XM90"
+      ],
+      "state": "draft",
+      "legacy_state": "draft_frozen_geometry",
+      "singleton": false,
+      "singleton_expected": false,
+      "aliases": [],
+      "match_groups": [
+        "CAS_AMP",
+        "CAS_BIAS"
+      ]
+    },
+    {
+      "id": "NMOS_1X9_BANK",
+      "kind": "mos_bank",
+      "well": "PW",
+      "block": "DNW1",
+      "members": [
+        "XM66",
+        "XM67",
+        "XM69",
+        "XM74"
+      ],
+      "state": "draft",
+      "legacy_state": "draft_frozen_geometry",
+      "singleton": false,
+      "singleton_expected": false,
+      "aliases": [],
+      "match_groups": [
+        "MIR_BIAS_DEG"
+      ]
+    },
+    {
+      "id": "PMOS_1X10_BANK",
+      "kind": "mos_bank",
+      "well": "NW",
+      "block": "DNW1",
+      "members": [
+        "XM68"
+      ],
+      "state": "draft",
+      "legacy_state": "draft_frozen_geometry",
+      "singleton": true,
+      "singleton_expected": true,
+      "aliases": [],
+      "match_groups": []
+    },
+    {
+      "id": "NMOS_1X0.5_BANK",
+      "kind": "mos_bank",
+      "well": "PW",
+      "block": "DNW1",
+      "members": [
+        "XM70",
+        "XM75",
+        "XM77",
+        "XM78",
+        "XM83",
+        "XM85",
+        "XM87",
+        "XM89"
+      ],
+      "state": "draft",
+      "legacy_state": "draft_frozen_geometry",
+      "singleton": false,
+      "singleton_expected": false,
+      "aliases": [],
+      "match_groups": []
+    },
+    {
+      "id": "PMOS_1X2_BANK",
+      "kind": "mos_bank",
+      "well": "NW",
+      "block": "DNW1",
+      "members": [
+        "XM71",
+        "XM72",
+        "XM73"
+      ],
+      "state": "draft",
+      "legacy_state": "draft_frozen_geometry",
+      "singleton": false,
+      "singleton_expected": false,
+      "aliases": [],
+      "match_groups": []
+    },
+    {
+      "id": "PMOS_2.5X0.5_BANK",
+      "kind": "mos_bank",
+      "well": "NW",
+      "block": "DNW1",
+      "members": [
+        "XM76",
+        "XM84"
+      ],
+      "state": "draft",
+      "legacy_state": "draft_frozen_geometry",
+      "singleton": false,
+      "singleton_expected": false,
+      "aliases": [],
+      "match_groups": []
+    },
+    {
+      "id": "NMOS_1X10_BANK",
+      "kind": "mos_bank",
+      "well": "PW",
+      "block": "DNW1",
+      "members": [
+        "XM80",
+        "XM81",
+        "XM82"
+      ],
+      "state": "draft",
+      "legacy_state": "draft_frozen_geometry",
+      "singleton": false,
+      "singleton_expected": false,
+      "aliases": [],
+      "match_groups": []
+    },
+    {
+      "id": "PASS_XM61",
+      "kind": "output_bank",
+      "well": "PW",
+      "block": "PASS_XM61_BLOCK",
+      "members": [
+        "XM61"
+      ],
+      "state": "draft",
+      "legacy_state": "draft_frozen_geometry",
+      "singleton": false,
+      "singleton_expected": true,
+      "aliases": [
+        "NMOS_5X0.5_BANK"
+      ],
+      "match_groups": []
+    }
+  ],
+  "devices": [
+    {
+      "id": "XM46",
+      "bank": "PMOS_1X7_BANK",
+      "raw_bank": "PMOS_1X7_BANK",
+      "match": "PMOS_1X7_BANK",
+      "match_group": "LOAD_AMP",
+      "matched": true,
+      "role": "current_mirror"
+    },
+    {
+      "id": "XM48",
+      "bank": "NMOS_1X7_BANK",
+      "raw_bank": "NMOS_1X7_BANK",
+      "match": "NMOS_1X7_BANK",
+      "match_group": "MIR_AMP_net2",
+      "matched": true,
+      "role": "current_mirror"
+    },
+    {
+      "id": "XM52",
+      "bank": "NMOS_2X0.5_BANK",
+      "raw_bank": "NMOS_2X0.5_BANK",
+      "match": "NMOS_2X0.5_BANK",
+      "match_group": "DP_AMP",
+      "matched": true,
+      "role": "input_pair"
+    },
+    {
+      "id": "XM53",
+      "bank": "NMOS_2X0.5_BANK",
+      "raw_bank": "NMOS_2X0.5_BANK",
+      "match": "NMOS_2X0.5_BANK",
+      "match_group": "DP_AMP",
+      "matched": true,
+      "role": "input_pair"
+    },
+    {
+      "id": "XM54",
+      "bank": "NMOS_3X9_BANK",
+      "raw_bank": "NMOS_3X9_BANK",
+      "match": "NMOS_3X9_BANK",
+      "match_group": null,
+      "matched": true,
+      "role": "tail_current"
+    },
+    {
+      "id": "XM55",
+      "bank": "NMOS_1X7_BANK",
+      "raw_bank": "NMOS_1X7_BANK",
+      "match": "NMOS_1X7_BANK",
+      "match_group": "MIR_AMP_net2",
+      "matched": true,
+      "role": "current_mirror"
+    },
+    {
+      "id": "XM56",
+      "bank": "PMOS_1X7_BANK",
+      "raw_bank": "PMOS_1X7_BANK",
+      "match": "PMOS_1X7_BANK",
+      "match_group": "LOAD_AMP",
+      "matched": true,
+      "role": "current_mirror"
+    },
+    {
+      "id": "XM57",
+      "bank": "PMOS_1X0.5_BANK",
+      "raw_bank": "PMOS_1X0.5_BANK",
+      "match": "PMOS_1X0.5_BANK",
+      "match_group": "CAS_AMP",
+      "matched": true,
+      "role": "cascode"
+    },
+    {
+      "id": "XM58",
+      "bank": "PMOS_1X0.5_BANK",
+      "raw_bank": "PMOS_1X0.5_BANK",
+      "match": "PMOS_1X0.5_BANK",
+      "match_group": "CAS_AMP",
+      "matched": true,
+      "role": "cascode"
+    },
+    {
+      "id": "XM59",
+      "bank": "PMOS_1X0.5_BANK",
+      "raw_bank": "PMOS_1X0.5_BANK",
+      "match": "PMOS_1X0.5_BANK",
+      "match_group": null,
+      "matched": true,
+      "role": "output_stage"
+    },
+    {
+      "id": "XM60",
+      "bank": "PMOS_1X7_BANK",
+      "raw_bank": "PMOS_1X7_BANK",
+      "match": "PMOS_1X7_BANK",
+      "match_group": null,
+      "matched": true,
+      "role": "current_mirror"
+    },
+    {
+      "id": "XM61",
+      "bank": "PASS_XM61",
+      "raw_bank": "NMOS_5X0.5_BANK",
+      "match": "NMOS_5X0.5_BANK",
+      "match_group": null,
+      "matched": true,
+      "role": "output_stage"
+    },
+    {
+      "id": "XM62",
+      "bank": "PMOS_1X7_BANK",
+      "raw_bank": "PMOS_1X7_BANK",
+      "match": "PMOS_1X7_BANK",
+      "match_group": "MIR_BIAS_VBIAS_P",
+      "matched": true,
+      "role": "current_mirror"
+    },
+    {
+      "id": "XM63",
+      "bank": "PMOS_1X0.5_BANK",
+      "raw_bank": "PMOS_1X0.5_BANK",
+      "match": "PMOS_1X0.5_BANK",
+      "match_group": "CAS_BIAS",
+      "matched": true,
+      "role": "cascode"
+    },
+    {
+      "id": "XM64",
+      "bank": "PMOS_1X7_BANK",
+      "raw_bank": "PMOS_1X7_BANK",
+      "match": "PMOS_1X7_BANK",
+      "match_group": "MIR_BIAS_VBIAS_P",
+      "matched": true,
+      "role": "current_mirror"
+    },
+    {
+      "id": "XM65",
+      "bank": "PMOS_1X0.5_BANK",
+      "raw_bank": "PMOS_1X0.5_BANK",
+      "match": "PMOS_1X0.5_BANK",
+      "match_group": "CAS_BIAS",
+      "matched": true,
+      "role": "cascode"
+    },
+    {
+      "id": "XM66",
+      "bank": "NMOS_1X9_BANK",
+      "raw_bank": "NMOS_1X9_BANK",
+      "match": "NMOS_1X9_BANK",
+      "match_group": "MIR_BIAS_DEG",
+      "matched": true,
+      "role": "current_mirror"
+    },
+    {
+      "id": "XM67",
+      "bank": "NMOS_1X9_BANK",
+      "raw_bank": "NMOS_1X9_BANK",
+      "match": "NMOS_1X9_BANK",
+      "match_group": "MIR_BIAS_DEG",
+      "matched": true,
+      "role": "current_mirror"
+    },
+    {
+      "id": "XM68",
+      "bank": "PMOS_1X10_BANK",
+      "raw_bank": "PMOS_1X10_BANK",
+      "match": "PMOS_1X10_BANK",
+      "match_group": null,
+      "matched": true,
+      "role": "bias"
+    },
+    {
+      "id": "XM69",
+      "bank": "NMOS_1X9_BANK",
+      "raw_bank": "NMOS_1X9_BANK",
+      "match": "NMOS_1X9_BANK",
+      "match_group": null,
+      "matched": true,
+      "role": "current_mirror"
+    },
+    {
+      "id": "XM70",
+      "bank": "NMOS_1X0.5_BANK",
+      "raw_bank": "NMOS_1X0.5_BANK",
+      "match": "NMOS_1X0.5_BANK",
+      "match_group": null,
+      "matched": true,
+      "role": "bias"
+    },
+    {
+      "id": "XM71",
+      "bank": "PMOS_1X2_BANK",
+      "raw_bank": "PMOS_1X2_BANK",
+      "match": "PMOS_1X2_BANK",
+      "match_group": null,
+      "matched": true,
+      "role": "bias"
+    },
+    {
+      "id": "XM72",
+      "bank": "PMOS_1X2_BANK",
+      "raw_bank": "PMOS_1X2_BANK",
+      "match": "PMOS_1X2_BANK",
+      "match_group": null,
+      "matched": true,
+      "role": "bias"
+    },
+    {
+      "id": "XM73",
+      "bank": "PMOS_1X2_BANK",
+      "raw_bank": "PMOS_1X2_BANK",
+      "match": "PMOS_1X2_BANK",
+      "match_group": null,
+      "matched": true,
+      "role": "bias"
+    },
+    {
+      "id": "XM74",
+      "bank": "NMOS_1X9_BANK",
+      "raw_bank": "NMOS_1X9_BANK",
+      "match": "NMOS_1X9_BANK",
+      "match_group": null,
+      "matched": true,
+      "role": "current_mirror"
+    },
+    {
+      "id": "XM75",
+      "bank": "NMOS_1X0.5_BANK",
+      "raw_bank": "NMOS_1X0.5_BANK",
+      "match": "NMOS_1X0.5_BANK",
+      "match_group": null,
+      "matched": true,
+      "role": "adj_switch"
+    },
+    {
+      "id": "XM76",
+      "bank": "PMOS_2.5X0.5_BANK",
+      "raw_bank": "PMOS_2.5X0.5_BANK",
+      "match": "PMOS_2.5X0.5_BANK",
+      "match_group": null,
+      "matched": true,
+      "role": "adj_switch"
+    },
+    {
+      "id": "XM77",
+      "bank": "NMOS_1X0.5_BANK",
+      "raw_bank": "NMOS_1X0.5_BANK",
+      "match": "NMOS_1X0.5_BANK",
+      "match_group": null,
+      "matched": true,
+      "role": "adj_switch"
+    },
+    {
+      "id": "XM78",
+      "bank": "NMOS_1X0.5_BANK",
+      "raw_bank": "NMOS_1X0.5_BANK",
+      "match": "NMOS_1X0.5_BANK",
+      "match_group": null,
+      "matched": true,
+      "role": "adj_switch"
+    },
+    {
+      "id": "XM79",
+      "bank": "PMOS_1X7_BANK",
+      "raw_bank": "PMOS_1X7_BANK",
+      "match": "PMOS_1X7_BANK",
+      "match_group": null,
+      "matched": true,
+      "role": "current_mirror"
+    },
+    {
+      "id": "XM80",
+      "bank": "NMOS_1X10_BANK",
+      "raw_bank": "NMOS_1X10_BANK",
+      "match": "NMOS_1X10_BANK",
+      "match_group": null,
+      "matched": true,
+      "role": "cascode"
+    },
+    {
+      "id": "XM81",
+      "bank": "NMOS_1X10_BANK",
+      "raw_bank": "NMOS_1X10_BANK",
+      "match": "NMOS_1X10_BANK",
+      "match_group": null,
+      "matched": true,
+      "role": "bias"
+    },
+    {
+      "id": "XM82",
+      "bank": "NMOS_1X10_BANK",
+      "raw_bank": "NMOS_1X10_BANK",
+      "match": "NMOS_1X10_BANK",
+      "match_group": null,
+      "matched": true,
+      "role": "bias"
+    },
+    {
+      "id": "XM83",
+      "bank": "NMOS_1X0.5_BANK",
+      "raw_bank": "NMOS_1X0.5_BANK",
+      "match": "NMOS_1X0.5_BANK",
+      "match_group": null,
+      "matched": true,
+      "role": "enable_switch"
+    },
+    {
+      "id": "XM84",
+      "bank": "PMOS_2.5X0.5_BANK",
+      "raw_bank": "PMOS_2.5X0.5_BANK",
+      "match": "PMOS_2.5X0.5_BANK",
+      "match_group": null,
+      "matched": true,
+      "role": "enable_switch"
+    },
+    {
+      "id": "XM85",
+      "bank": "NMOS_1X0.5_BANK",
+      "raw_bank": "NMOS_1X0.5_BANK",
+      "match": "NMOS_1X0.5_BANK",
+      "match_group": null,
+      "matched": true,
+      "role": "enable_switch"
+    },
+    {
+      "id": "XM86",
+      "bank": "PMOS_1X0.5_BANK",
+      "raw_bank": "PMOS_1X0.5_BANK",
+      "match": "PMOS_1X0.5_BANK",
+      "match_group": null,
+      "matched": true,
+      "role": "enable_switch"
+    },
+    {
+      "id": "XM87",
+      "bank": "NMOS_1X0.5_BANK",
+      "raw_bank": "NMOS_1X0.5_BANK",
+      "match": "NMOS_1X0.5_BANK",
+      "match_group": null,
+      "matched": true,
+      "role": "enable_switch"
+    },
+    {
+      "id": "XM88",
+      "bank": "PMOS_1X0.5_BANK",
+      "raw_bank": "PMOS_1X0.5_BANK",
+      "match": "PMOS_1X0.5_BANK",
+      "match_group": null,
+      "matched": true,
+      "role": "enable_switch"
+    },
+    {
+      "id": "XM89",
+      "bank": "NMOS_1X0.5_BANK",
+      "raw_bank": "NMOS_1X0.5_BANK",
+      "match": "NMOS_1X0.5_BANK",
+      "match_group": null,
+      "matched": true,
+      "role": "enable_switch"
+    },
+    {
+      "id": "XM90",
+      "bank": "PMOS_1X0.5_BANK",
+      "raw_bank": "PMOS_1X0.5_BANK",
+      "match": "PMOS_1X0.5_BANK",
+      "match_group": null,
+      "matched": true,
+      "role": "enable_switch"
+    }
+  ],
+  "passives": [
+    {
+      "id": "XR4",
+      "kind": "passive",
+      "block": "DNW1",
+      "state": "draft",
+      "legacy_state": "draft_frozen_geometry"
+    },
+    {
+      "id": "XR5",
+      "kind": "passive",
+      "block": "DNW1",
+      "state": "draft",
+      "legacy_state": "draft_frozen_geometry"
+    },
+    {
+      "id": "XC1",
+      "kind": "passive",
+      "block": "DNW1",
+      "state": "draft",
+      "legacy_state": "draft_frozen_geometry"
+    },
+    {
+      "id": "XC3",
+      "kind": "passive",
+      "block": "DNW1",
+      "state": "draft",
+      "legacy_state": "draft_frozen_geometry"
+    },
+    {
+      "id": "XR6",
+      "kind": "passive",
+      "block": "DNW1",
+      "state": "draft",
+      "legacy_state": "draft_frozen_geometry"
+    }
+  ],
+  "blackboxes": [
+    {
+      "id": "x1",
+      "kind": "blackbox",
+      "block": "DNW1",
+      "state": "draft",
+      "legacy_state": "placeholder"
+    },
+    {
+      "id": "x2",
+      "kind": "blackbox",
+      "block": "DNW1",
+      "state": "draft",
+      "legacy_state": "placeholder"
+    }
+  ],
+  "aliases": {
+    "NMOS_5X0.5_BANK": "PASS_XM61"
+  },
+  "state_map": {
+    "draft_frozen_geometry": "draft",
+    "frozen_for_now": "frozen_structural",
+    "placeholder": "draft",
+    "draft": "draft",
+    "exploratory": "exploratory",
+    "frozen_structural": "frozen_structural",
+    "verified_selected_rules": "verified_selected_rules",
+    "superseded": "superseded"
+  },
+  "notes": [
+    "A2 normalizes structure only; it does not place or draw geometry.",
+    "match == bank is a transitional invariant; match_group is the electrical match group.",
+    "accepted_for_geometry is an A1 input status, not an artifact State."
+  ]
+}
