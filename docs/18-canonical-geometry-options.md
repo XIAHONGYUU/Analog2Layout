@@ -1,5 +1,7 @@
 # Canonical bank geometry — options memo
 
+[方案 C 实测与复现](experiments/ldo-scheme-c/README.md) · LDO 候选已消除 18 条间距警告，原基线保留。
+
 2026-12-26 已选 C，候选库通过外框复核。目标为 `examples/sky130_ldo_01v8`。
 
 ## 1. 复现与边界

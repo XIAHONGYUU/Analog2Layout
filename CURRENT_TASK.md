@@ -64,13 +64,16 @@
 - 不发明 PDK 值；heuristic 与工艺事实分开；不改变原始证据或批准状态。
 - 保留既有用户文件。
 
-## 下一步
+## 方案 C 实验与下一步
 
-1. 复核 D-033–D-037 与 C 候选，优先检查 NMOS_2X0.5_BANK。PASS_XM61 沿用已有 3×2。
-2. 正式切换 bank-library 时更新相关图和报告，重锁 A1 并由 owner 重新签字，再复核 A2。
-3. 明确 group_gap_um 跨行与对角语义，处理 F-002 的 18 条 P010。
-4. 冻结一个 MOS bank（G1/G2）后，用 placement 的 `state` 体现冻结，验证
-   `assembly.ready` 的翻转路径；再按 G3 批量。OR-Tools 仍后置。
+[复现实验及坐标](docs/experiments/ldo-scheme-c/README.md) 已完成，标准库可回放。
+候选 12 个 Bank 已机器复核，A1 隔离预演仅 bank_library 变化，未签字。
+同级外框至少一个轴间距 2 µm，不共边。新候选 P010 和 P030 均为 0。
+XM61 下方为 13688.24 µm²（可行），右侧为 13866.96 µm²（该受限模型最优）。
+
+1. 复核 A2 决策及 XM52/53 单排接触空间差 0.09 µm 的假设，确认是否仅接受规划框。
+2. 由 owner 决定间距语义和 PASS 方位。若改尺寸或共享边界，重跑约束求解。
+3. 正式切换库需重锁 A1，由 owner 重新签字并复核 A2。G1/G2 未冻结，G4/G5 暂停。
 
 ## 待解决
 
@@ -84,7 +87,7 @@
 - `docs/14` §9 的剩余规则问题：difftap.2、MIM cap、metal/density、NE、owner/reviewer。
 - F-001 的具体现象/根因/验证证据，由项目运行中补充。
 - placement 尚未覆盖端口、S/D 连接、metal、routing、旋转与共享 ring。
-- OR-Tools 接入的 canonical geometry、gap 表、目标函数与 optional 依赖策略待评估。
+- OR-Tools 目前仅用于独立实验，XR_GROUP、布线、共享环和例外间距尚未纳入。
 - 阶梯凹口可否容纳其他对象、各类间距及可接触边界，需要明确规则。
 - local-empty 的 any-dimension/area 解释尚未闭合。
 - 候选图输出策略、下一面积 benchmark、shared 模式是否推广等旧问题保留在归档；
@@ -97,6 +100,7 @@ python3 tools/check_a1_input.py --check
 python3 tools/check_a2_structure.py --check --strict
 python3 tools/build_placement.py --check
 python3 examples/sky130_ldo_01v8/make_bank_library.py
+python3 tools/pack_ldo.py --replay
 python3 tools/verify_ldo.py --rebuild
 ```
 

@@ -1,5 +1,7 @@
 # Problem Record — F-002
 
+[方案 C 实测与复现](../../docs/experiments/ldo-scheme-c/README.md) · LDO 候选已消除 18 条间距警告，原基线保留。
+
 **模块**：SKY130 LDO / white-line placement
 **状态**：open
 **Owner**：analog + layout

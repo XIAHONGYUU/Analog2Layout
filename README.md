@@ -1,5 +1,7 @@
 # Analog2Layout
 
+[方案 C 实测与复现](docs/experiments/ldo-scheme-c/README.md) · LDO 候选已消除 18 条间距警告，原基线保留。
+
 [![ci](https://github.com/XIAHONGYUU/Analog2Layout/actions/workflows/ci.yml/badge.svg)](https://github.com/XIAHONGYUU/Analog2Layout/actions/workflows/ci.yml)
 [![GitHub](https://img.shields.io/badge/GitHub-XIAHONGYUU%2FAnalog2Layout-181717?logo=github)](https://github.com/XIAHONGYUU/Analog2Layout)
 
