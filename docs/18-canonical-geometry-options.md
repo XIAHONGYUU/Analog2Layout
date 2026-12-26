@@ -1,26 +1,42 @@
 # Canonical bank geometry — options memo
 
-状态：**proposal**；2026-12-19；目标 `examples/sky130_ldo_01v8`。
+2026-12-26 已选 C，候选库通过外框复核。目标为 `examples/sky130_ldo_01v8`。
 
-## 1. 问题
+## 1. 复现与边界
 
-placement 的 `P030` 目前报告 **11 条 canonical geometry 冲突**：同一个 bank 在
-`bank-specs.json` 与 `bank-library.json` 中外框不同。
+```bash
+python3 examples/sky130_ldo_01v8/make_bank_library.py
+python3 tools/build_placement.py --check --library out/ldo-scheme-c/bank-library.json
+```
 
-更严重的是，`P030` 只检查 `box.kind == "well"`，**PASS_XM61 没有被覆盖**；而
-它的冲突不是常数差异，是排列方向差异。
+第一条命令检查 A1，输出到 `out/ldo-scheme-c/`，保留签字版 `banks/`。
+候选 JSON 沿用原库的列表形式，PASS_XM61 增加 arrangement，W 为折算后的单指宽度。
+共享公式在 [primitive.py](../a2l/layout/primitive.py)，原始常数取自 white-line-input 的 rules，
+高度余量 0.60 µm 沿用白线估算。普通阵列的宽为列数乘单指宽再加两侧 dummy 总宽，
+高度为行数乘单指高。外框两侧各加 ring 宽度和 gap。示意接触孔不代表规则验证。
+
+| 同一 placement | P030 外框冲突 | P010 间距警告 |
+| --- | ---: | ---: |
+| A1 签字库，扩大检查范围后 | 12 | 18 |
+| C 候选库 | 0 | 18 |
+
+12 个 bank 逐项复算并核对 bank-specs、placement。白线图、manifest 和 placement 坐标保持原哈希。
+P030 也支持具有第二来源的 passive 和 blackbox，本次 MOS 库不含这两类对象。
 
 ## 2. 证据
 
-| bank | bank-specs / placement | bank-library | 差异 |
+| bank | bank-specs / placement / C | 旧 bank-library | 差异 |
 | --- | --- | --- | --- |
 | `PMOS_1X7_BANK` | 11.68 × 12.20 | 12.94 × 11.51 | 宽高都不同 |
 | `NMOS_2X0.5_BANK` | 6.04 × 5.20 | 7.81 × 4.86 | 宽高都不同 |
 | `NMOS_1X9_BANK` | 23.04 × 31.40 | 24.81 × 29.87 | 宽高都不同 |
-| `PASS_XM61` | 84.48 × 107.33 | 103.92 × 31.78 | 排列方向不同 |
+| `PASS_XM61` | 84.48 × 107.33 | 103.92 × 31.78 | 指宽与外框计算不同 |
 
-`PASS_XM61` 在 placement/bank-specs 中是 3 行 × 2 列的竖向排列；在
-bank-library 中是横向 103.92 × 31.78。这不是同一组 primitive 常数能解释的。
+更正原提案的方向判断。旧脚本的 divmod(k, 2) 同样是 3 行 × 2 列。
+旧库用原始 W=5 µm 和普通 ring 参数。白线把 5000 µm 总宽分到 6 × 34 指，
+每指约 24.5098 µm。各子块核心为 29.24 × 25.1098 µm。相邻核心之间留两份 gap 和
+一份共享环宽，外围再加 DNW 边距与外圈，得到 84.48 × 107.3294 µm。
+现有排列沿用 bank-specs，未另行旋转。
 
 ## 3. 根因：两套 primitive 配方
 
@@ -34,7 +50,7 @@ cell spacing = 0
 ring = 0.50 / 0.80 µm
 ```
 
-### `make_bank_library.py`（bank 级示意图）
+### 旧版 `make_bank_library.py`（bank 级示意图）
 
 ```text
 cw = L + 2×0.30 = L + 0.60
@@ -61,62 +77,10 @@ ring = 0.50 / 0.80 µm
 | **C（推荐起步）** | 抽共享 primitive 模块，先用 bank-specs/white-line 常数 | 无 | 一个来源、永久消除双 writer、坐标不变 | 需要重构两个生成器 |
 | **D** | 共享 primitive 模块，但采用 bank-library 常数 | 有 | 架构最干净，若 bank-library 常数更正确 | 坐标/面积变，需 owner 确认常数 |
 
-## 5. 建议
+## 5. 正式替换前
 
-**先做 C**：
-
-1. 新建 `a2l/layout/primitive.py`，把 `PITCH/SD/EXT/SP/dummy/ring` 常数和
-   `outer_size()` 收进去；
-2. `make_white_line.py` 与 `make_bank_library.py` 都从它取常数；
-3. 第一版采用 **white-line/bank-specs 的常数**，因为它是当前已验收的基线，
-   坐标不变；
-4. `bank-specs.json` 增加 `geometry_source` / `primitive_recipe` 字段；
-5. 重生成 bank-library，使 11 条 P030 归零；
-6. 扩展 `P030` 覆盖 `pass_bank`（以及有第二来源的 passive/blackbox）。
-
-**PASS_XM61 单独决策**：它的 84.48×107.33（竖向 3×2）与 103.92×31.78
-（横向）不是同一问题。需要 owner 确认哪个排列是设计意图；不能靠改常数解决。
-
-**后续**：如果 owner 确认 bank-library 的 SD/SP/EXT/dummy 口径更接近真实
-版图，再把 C 的常数切成 D，并重算 white-line/placement。这是第二次变更，
-不是现在这一步。
-
-## 6. 验收测试
-
-- 11 个 MOS bank：`bank-specs.outer_um == bank-library.outer_um`；
-- `PASS_XM61` 有显式 `arrangement` 和 canonical 外框；
-- `placement-check` 的 `P030 = 0`；
-- 新增检查覆盖 `pass_bank`，不再只看 `well`；
-- 采用 C 时 white-line bbox/面积不变（129.2 × 110.7 / 14,302.4 µm²）；
-- `verify_ldo.py --rebuild` PASS，hash 更新；
-- 不宣称 DRC/LVS/PEX。
-
-## 7. 影响与代价
-
-- 采用 A 或 C 都会改变 `bank-library.json` 的 hash；
-- `input-lock.json` 里 `bank_library` 是 optional source，hash 变化会让
-  `check_a1_input.py --check` 失败，需要重跑 A1 并由 owner 重新签字；
-- 采用 B/D 还会改变 white-line/placement 坐标和 A1 lock，代价更大；
-- 因此建议 C：只动 bank-library 和共享常数，不动已验收坐标。
-
-## 8. 需要 owner 决定
-
-1. 哪套 primitive 常数是 canonical：white-line（L+0.36、W+0.60、dummy 0.86、
-   SP=0）还是 bank-library（L+0.60、W+0.26、dummy 1.10、SP=0.27）？
-2. `PASS_XM61` 用竖向 84.48×107.33 还是横向 103.92×31.78？
-3. 是否接受 C 作为第一步，并在之后需要时再切 D？
-4. 是否同意扩展 `P030` 覆盖 `pass_bank` / passive / blackbox？
-
-## 9. 实现草图（批准后）
-
-```text
-a2l/layout/primitive.py
-  MOSPrimitive = namedtuple(... PITCH, SD, EXT, SP, DUMMY_L, ...)
-  outer_size(L, W, rows, cols, dummy_sides, ring_w, ring_gap)
-
-make_white_line.py       import primitive
-make_bank_library.py     import primitive; consume bank-specs outer
-bank-specs.json          add geometry_source / primitive_recipe
-placement_checks.py      P030 covers pass_bank + optional second sources
-tests/test_canonical_geometry.py
-```
+- 候选沿用 A2 元数据中的 white-line-v1 标识，未向已签字的 bank-specs 追加字段。
+- 先复核 A2 决策和一个代表性 bank。原 NMOS_2X0.5 的局部规则检查不自动适用于新图。
+- 替换 banks/bank-library.json 会改变 A1 锁定源。正式切换时需重建相关报告和锁，
+  由 owner 重新签字，再更新依赖它的验收产物。
+- 18 个 P010 留给间距策略决策。当前结果不代表装配批准、面积优化或 DRC/LVS/PEX。

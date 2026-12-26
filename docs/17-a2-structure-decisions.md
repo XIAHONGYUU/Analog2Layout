@@ -238,4 +238,4 @@ tests/test_a2_preflight.py
 3. D-035：接受 `match`=电气、`bank`=版图，迁移期兼容？
 4. D-036：接受状态映射，`accepted_for_geometry` 只作 input status？
 5. D-037：两个 singleton bank 是否确认？
-6. canonical geometry 选 A/B/C/D 哪个（见 `docs/18`）？
+6. 已选 C，正式替换前需复核候选外框（见 `docs/18`）。

@@ -10,7 +10,7 @@ DRC/LVS/PEX and **not** an assembly baseline.
 | [`placement-check.json`](placement-check.json) / [`placement-check.md`](placement-check.md) | independent geometry/rule report |
 
 State: all 21 boxes are `draft`; `assembly.ready=false` (G4/G5 requires frozen
-macros). Current check: 0 errors, 29 warnings (18 spacing, 11 canonical
+macros). Current check: 0 errors, 30 warnings (18 spacing, 12 canonical
 geometry), 1 info. Details and open items: [docs/16](../../../docs/16-placement-artifact.md).
 
 Regenerate and verify:

@@ -10,8 +10,8 @@
     "examples/sky130_ldo_01v8/banks/bank-library.png": "8ce91364542e9d8f9765d2881b7736e5b0a0c318041080d8c902565e87174d2d",
     "examples/sky130_ldo_01v8/placement/placement.json": "b174f4078935c7a55db96f595c72c92fc6c513a58a60243807d69cba4a6596ff",
     "examples/sky130_ldo_01v8/placement/placement.svg": "db2cddca7d0cc50834fb014fc7bf17060d275cbf59dacf02435b7b0af659f8ce",
-    "examples/sky130_ldo_01v8/placement/placement-check.json": "be45708221802249d1947c8e1c48328ef5486e60c4a0061cf5694a670b60c9c5",
-    "examples/sky130_ldo_01v8/placement/placement-check.md": "30571b698cedc0365b03f1eee726db14c592e0f13276c37404278897d8d805ec"
+    "examples/sky130_ldo_01v8/placement/placement-check.json": "e5557f31f208e74e1b0d04187834b58becaf6e5a212f06f82706211f7fe26194",
+    "examples/sky130_ldo_01v8/placement/placement-check.md": "5b57db230fd1700f6c476a23f3bd31b5ea00864017f008f366de7acf1aaea362"
   },
   "note": "deterministic hash lock; regenerate with tools/verify_ldo.py --rebuild and review diff"
 }

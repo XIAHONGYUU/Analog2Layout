@@ -123,9 +123,25 @@ class PlacementCheckTest(unittest.TestCase):
         report = check_placement(self.placement, library_geometry=self.library)
         self.assertTrue(report.ok, [finding.message for finding in report.errors])
         self.assertEqual(len(report.errors), 0)
-        self.assertTrue(any(f.code == "P010" for f in report.warnings))
-        self.assertEqual(sum(1 for f in report.warnings if f.code == "P030"), 11)
+        self.assertEqual(sum(f.code == "P010" for f in report.warnings), 18)
+        conflicts = [f.boxes for f in report.warnings if f.code == "P030"]
+        self.assertEqual(len(conflicts), 12)
+        self.assertIn(("PASS_XM61",), conflicts)
         self.assertTrue(any(f.code == "P031" for f in report.infos))
+
+    def test_secondary_geometry_by_box_id(self):
+        boxes = self.placement.by_id()
+        names = ("PASS_XM61", "XR4", "x1")
+        library = [{"bank": key, "outer_um": [boxes[key].box.w, boxes[key].box.h]}
+                   for key in names]
+        library.extend({"bank": key, "outer_um": [1, 1]} for key in ("FB", "PASS", "DNW2"))
+        report = check_placement(self.placement, library_geometry=library)
+        self.assertFalse(any(f.code == "P030" for f in report.warnings))
+        for entry in library:
+            entry["outer_um"][1] += 1
+        report = check_placement(self.placement, library_geometry=library)
+        self.assertCountEqual([f.boxes for f in report.warnings if f.code == "P030"],
+                              [(name,) for name in names])
 
     def test_overlap_is_an_error(self):
         boxes = tuple(

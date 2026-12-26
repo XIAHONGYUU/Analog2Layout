@@ -40,7 +40,7 @@
   5 个无源对象、2 个黑盒和 3 个块。[审阅页](examples/sky130_ldo_01v8/a2-review-packet.html)
   列出成员、别名与单器件标记。A2 尚未签字，A3 未开放。
 - placement 仍为 21 个 draft，129.2 × 110.7 µm，利用率 83.63%。18 条 P010 间距警告、
-  11 条 P030 外框冲突。P030 仅覆盖 well，另有 PASS_XM61 排列冲突。
+  签字库有 12 条 P030 外框冲突（含 PASS_XM61）。方案 C 已选，候选库 12/12 外框一致，P030 为 0。
   `assembly.ready=false`，G4/G5 暂停。
 
 ## 仍生效的项目事实与边界
@@ -66,26 +66,20 @@
 
 ## 下一步
 
-1. Owner review `docs/17` 的 D-033–D-037 与 `docs/18` 的 canonical geometry 方案；
-   一次批复，不逐条来回。
-2. 按批复校正候选结构并复核，交由 owner 签字。涉及 A1 锁定源的变更须重新验收。
-3. 按选定方案处理 canonical geometry：优先 C（共享 primitive + bank-specs 常数），
-   重生成 bank-library、扩展 P030 覆盖 pass_bank，并重锁 A1。
-4. 由 owner 决定 `group_gap_um` 语义与 `PASS_XM61` 排列；据此处理 F-002 的
-   18 条 `P010`。
-5. 冻结一个 MOS bank（G1/G2）后，用 placement 的 `state` 体现冻结，验证
+1. 复核 D-033–D-037 与 C 候选，优先检查 NMOS_2X0.5_BANK。PASS_XM61 沿用已有 3×2。
+2. 正式切换 bank-library 时更新相关图和报告，重锁 A1 并由 owner 重新签字，再复核 A2。
+3. 明确 group_gap_um 跨行与对角语义，处理 F-002 的 18 条 P010。
+4. 冻结一个 MOS bank（G1/G2）后，用 placement 的 `state` 体现冻结，验证
    `assembly.ready` 的翻转路径；再按 G3 批量。OR-Tools 仍后置。
 
 ## 待解决
 
-- A2 的 D-033–D-037 待 owner 批复；canonical primitive 常数与 `PASS_XM61`
-  排列方向待定（`docs/18`）。
 - A1 的追溯适用：docs/15 规定几何生成器在 A1 通过前不得运行，但既有 white-line
   基线早于 A1，且 `verify_ldo --rebuild` 会用同一生成器复算哈希。需要 owner 明确
   "既有基线 grandfather、只拦新增/改版几何"，或暂停重建。当前验证清单按前者执行。
 - A1 后续策略待确认，包括 waiver、A1.8 registry、lock 版本及逐条规则分级。
   连接以 annotation.json 为准，结构预检不做连通性验收。
-- canonical 几何冲突：11 个 bank 在两个来源中尺寸不同，装配前必须统一。
+- C 候选在 `out/ldo-scheme-c/`，尚未替换签字库。旧图的局部检查结果不可沿用。
 - 跨行间距 0 µm 是否符合工艺/设计意图；共享 ring 与相接边界的规则未定。
 - `docs/14` §9 的剩余规则问题：difftap.2、MIM cap、metal/density、NE、owner/reviewer。
 - F-001 的具体现象/根因/验证证据，由项目运行中补充。
@@ -102,6 +96,7 @@
 python3 tools/check_a1_input.py --check
 python3 tools/check_a2_structure.py --check --strict
 python3 tools/build_placement.py --check
+python3 examples/sky130_ldo_01v8/make_bank_library.py
 python3 tools/verify_ldo.py --rebuild
 ```
 

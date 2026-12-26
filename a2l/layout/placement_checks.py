@@ -305,8 +305,11 @@ def check_placement(
             if isinstance(item, Mapping) and item.get("bank")
         }
         for box in placement.boxes:
-            key = box.group if box.group in library else box.id
-            if box.kind != "well" or key not in library:
+            if box.kind not in ("well", "pass_bank", "passive", "blackbox"):
+                continue
+            # Only wells use bank names as groups. Other groups can span several boxes.
+            key = box.group if box.kind == "well" and box.group in library else box.id
+            if key not in library:
                 continue
             try:
                 lib_w, lib_h = (float(library[key][0]), float(library[key][1]))

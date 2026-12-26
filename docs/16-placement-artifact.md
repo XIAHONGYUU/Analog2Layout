@@ -85,22 +85,22 @@ python3 tools/verify_ldo.py --rebuild       # 重建 + 哈希校验（含 placem
 | `P012` | warning | 子区域相对父区域的 inset 低于声明的 `guard_um` |
 | `P020` | error | 声明 bbox 与坐标重算的包络不一致 |
 | `P021` | error | 面积、利用率或占用面积与坐标重算不一致 |
-| `P030` | warning | 同一 bank 在 placement 与 `bank-library.json` 的几何不一致 |
+| `P030` | warning | 外框与第二来源不一致。well 优先按 group 匹配，其余 pass_bank、passive、blackbox 按 ID 匹配 |
 | `P031` | info | 仍有未冻结 box，装配保持阻塞 |
 
 `P000`–`P021` 由坐标重算；`P030` 对比第二份几何来源；没有任何检查读取生成器写下的
 `checks.*` 布尔值。
 
-## 5. 当前结果（2026-11-21）
+## 5. 签字输入的检查结果（2026-12-26）
 
-`placement-check.json`：**PASS**，0 error / 29 warning / 1 info。
+`placement-check.json`：**PASS**，0 error / 30 warning / 1 info。
 
 两个真实发现：
 
 1. **跨行间距为 0**（18 条 `P010`）。white-line 的 shelf 换行只累加行高，
    `group_gap_um=2.0` 只作用于同一行；因此 11 对 box 边界相接，另有 0.6–1.7 µm
    的竖向/对角间距。83.6% 的利用率建立在这个前提上，是否可接受需要 owner 决定。
-2. **canonical 几何未统一**（11 条 `P030`）。例：`PMOS_1X7_BANK` 在 placement
+2. **canonical 几何未统一**（12 条 `P030`，含 11 个 well 和 PASS_XM61）。例：`PMOS_1X7_BANK` 在 placement
    （`bank-specs` 口径）是 11.68 × 12.20 µm，在 `bank-library.json` 是
    12.94 × 11.51 µm。装配前必须确定唯一几何来源。
 

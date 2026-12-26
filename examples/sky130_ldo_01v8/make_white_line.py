@@ -8,20 +8,25 @@ from html import escape
 from math import ceil, sqrt
 from pathlib import Path
 import json
+import sys
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+from a2l.layout.primitive import DUMMY_LENGTH, MosRecipe, core_size, pass_finger_width, ring_outer
+
 INP = ROOT / "examples/sky130_ldo_01v8/white-line-input.json"
 OUT_SVG = ROOT / "examples/sky130_ldo_01v8/white-line.svg"
 OUT_MANIFEST = ROOT / "examples/sky130_ldo_01v8/white-line-manifest.json"
 D = json.loads(INP.read_text())
 RULES = D["rules"]
-PITCH = float(RULES["gate_pitch_extra_um"])
-RING_GAP = 0.8
-RING_W = 0.5
+RECIPE = MosRecipe.from_rules(RULES)
+PITCH = RECIPE.pitch
+RING_GAP = RECIPE.gap
+RING_W = RECIPE.ring
 PASSIVE_RING_W = 1.0
 PASSIVE_RING_GAP = 0.8
-PASS_RING_W = 2.0
-PASS_RING_GAP = 2.0
+PASS_RING_W = RECIPE.pass_ring
+PASS_RING_GAP = RECIPE.pass_gap
 PASS_W_MIN = 5.0
 PASS_W_MAX = 25.0
 PASS_SUB_COUNT = 6
@@ -30,10 +35,9 @@ PASS_ARRAY_ROWS = 1
 PASS_ARRAY_COLS = 34
 PASS_SUB_ROWS = 3
 PASS_SUB_COLS = 2
-PASS_TOTAL_W = 5000.0
 GROUP_GAP = float(RULES["group_gap_um"])
 DNW_GAP = float(RULES["dnw_gap_um"])
-DNW_MARGIN = 2.0
+DNW_MARGIN = RECIPE.margin
 DEV_GAP = 0.5
 
 COLORS = {
@@ -60,7 +64,7 @@ def passive_terminals(passive):
     return out
 
 def cell(d):
-    return d["L_um"] + PITCH, d["W_um"] + 0.60
+    return RECIPE.cell(d["L_um"], d["W_um"])
 
 def device_geom(d, dummy_cols=2):
     fw, fh = cell(d)
@@ -101,16 +105,14 @@ def interleave_names(names, counts):
             continue
     return seq
 
-def cluster_geom(members, fw, fh, dummy_sides=0, dummy_l=0.5):
+def cluster_geom(members, fw, fh, dummy_sides=0, dummy_l=DUMMY_LENGTH):
     total = sum(int(d["fingers"]) for d in members)
     dummy_w = (dummy_l + PITCH) if dummy_sides else 0.0
     best = None
     for rows in range(1, total + 1):
         cols = ceil(total / rows)
         empty = rows * cols - total
-        active_w = cols * fw
-        w = active_w + dummy_sides * dummy_w
-        h = rows * fh
+        w, h = core_size(rows, cols, fw, fh, dummy_sides, dummy_w)
         aspect = w / max(h, 1e-6)
         area = w * h
         score = area / max(fw * fh * total, 1e-6) + 0.35 * abs(__import__("math").log(aspect)) + empty * 0.25
@@ -143,9 +145,6 @@ def shelf_pack(items, target_w, gap=DEV_GAP):
         y += sh["h"]
     return place, W, H
 
-def ring_outer(inner_w, inner_h, width=RING_W, gap=RING_GAP):
-    return (inner_w + 2*(gap+width), inner_h + 2*(gap+width))
-
 def make_well_blocks():
     """Cluster same-W/L devices in a group/well; interleave their fingers.
 
@@ -168,10 +167,10 @@ def make_well_blocks():
         buckets.setdefault(key, []).append(d)
     blocks = []
     for (_bank, match, well, w, l, _single), members in buckets.items():
-        fw, fh = l + PITCH, w + 0.60
+        fw, fh = RECIPE.cell(l, w)
         # One 0.5-um-L dummy finger on each side, except no-dummy banks.
         dummy_sides = int(members[0].get("dummy_sides", 0))
-        dummy_l = float(members[0].get("dummy_l_um") or 0.5)
+        dummy_l = float(members[0].get("dummy_l_um") or DUMMY_LENGTH)
         g = cluster_geom(members, fw, fh, dummy_sides, dummy_l)
         boundary = [m for m in members if m.get("array_role") == "edge_switch"]
         if boundary:
@@ -205,7 +204,7 @@ def make_well_blocks():
         best = None
         for target in range(6, 120, 2):
             place, W, H = shelf_pack([(b["name"], b["w"], b["h"]) for b in items], target, gap=DEV_GAP)
-            ow, oh = ring_outer(W, H)
+            ow, oh = RECIPE.outer_size(W, H)
             score = ow * oh
             if best is None or score < best[0]:
                 best = (score, target, place, W, H, ow, oh)
@@ -248,17 +247,12 @@ def _array_shape_n(n, fw, fh):
 
 def make_pass_block():
     d = next(x for x in D["devices"] if x["name"] == "XM61")
-    fw = float(d["L_um"]) + PITCH
     nf = PASS_FINGERS_PER_SUB
-    w = PASS_TOTAL_W / (PASS_SUB_COUNT * nf)
-    fh = w + 0.60
+    w = pass_finger_width(d, PASS_SUB_COUNT, nf)
+    fw, fh = RECIPE.cell(float(d["L_um"]), w)
     aw, ah = PASS_ARRAY_COLS * fw, PASS_ARRAY_ROWS * fh
     br, bc = PASS_SUB_ROWS, PASS_SUB_COLS
-    # shared ring wall: outer gap+ring at edges, gap+one ring+gap between
-    gw = bc * aw + 2*(PASS_RING_GAP + PASS_RING_W) + (bc - 1)*(2*PASS_RING_GAP + PASS_RING_W)
-    gh = br * ah + 2*(PASS_RING_GAP + PASS_RING_W) + (br - 1)*(2*PASS_RING_GAP + PASS_RING_W)
-    dnw_w, dnw_h = gw + 2*DNW_MARGIN, gh + 2*DNW_MARGIN
-    env_w, env_h = dnw_w + 2*(PASS_RING_W + PASS_RING_GAP), dnw_h + 2*(PASS_RING_W + PASS_RING_GAP)
+    (gw, gh), (dnw_w, dnw_h), (env_w, env_h) = RECIPE.pass_sizes(aw, ah, br, bc)
     subs = []
     core_x0 = PASS_RING_GAP + PASS_RING_W
     core_y0 = PASS_RING_GAP + PASS_RING_W

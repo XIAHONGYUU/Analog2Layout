@@ -4,7 +4,7 @@
   "ok": true,
   "counts": {
     "errors": 0,
-    "warnings": 29,
+    "warnings": 30,
     "infos": 1
   },
   "findings": [
@@ -168,6 +168,14 @@
       "boxes": [
         "XR5",
         "XR6"
+      ]
+    },
+    {
+      "code": "P030",
+      "severity": "warning",
+      "message": "canonical geometry is unresolved for PASS_XM61: placement has 84.48×107.329 µm, bank-library has 103.92×31.78 µm",
+      "boxes": [
+        "PASS_XM61"
       ]
     },
     {

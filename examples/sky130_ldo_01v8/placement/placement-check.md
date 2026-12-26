@@ -3,7 +3,7 @@
 Independent geometry/rule report for `placement.json`. Not DRC/LVS/PEX and not an assembly sign-off.
 
 - result: **PASS**
-- errors: 0 · warnings: 29 · infos: 1
+- errors: 0 · warnings: 30 · infos: 1
 
 | severity | code | finding |
 | --- | --- | --- |
@@ -25,6 +25,7 @@ Independent geometry/rule report for `placement.json`. Not DRC/LVS/PEX and not a
 | warning | `P010` | vertical gap 0 µm between XR4 and XC1 is below declared min_gap_um=2 |
 | warning | `P010` | vertical gap 0 µm between XR5 and XC1 is below declared min_gap_um=2 |
 | warning | `P010` | vertical gap 0 µm between XR5 and XR6 is below declared min_gap_um=2 |
+| warning | `P030` | canonical geometry is unresolved for PASS_XM61: placement has 84.48×107.329 µm, bank-library has 103.92×31.78 µm |
 | warning | `P030` | canonical geometry is unresolved for PMOS_1X7_BANK: placement has 11.68×12.2 µm, bank-library has 12.94×11.51 µm |
 | warning | `P030` | canonical geometry is unresolved for NMOS_1X7_BANK: placement has 11.68×5.8 µm, bank-library has 12.94×5.39 µm |
 | warning | `P030` | canonical geometry is unresolved for NMOS_2X0.5_BANK: placement has 6.04×5.2 µm, bank-library has 7.81×4.86 µm |
